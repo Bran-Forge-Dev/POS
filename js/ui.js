@@ -18,45 +18,45 @@
             display: flex; align-items: center; justify-content: center;
         }
         .nv-modal {
-            background: #fff; border-radius: 10px;
+            background: #fff; border-radius: var(--radio-card, 8px);
             padding: 24px 28px; min-width: 300px; max-width: 420px;
             box-shadow: 0 10px 40px rgba(0,0,0,.25);
             font-family: 'Inter', sans-serif;
         }
-        .nv-modal h3 { margin: 0 0 12px; color: #222; font-size: 1.1rem; }
-        .nv-modal .nv-msg { margin: 0 0 18px; color: #444; font-size: .95rem; white-space: pre-line; }
-        .nv-modal label { display: block; font-size: .8rem; color: #666; margin: 10px 0 4px; }
+        .nv-modal h3 { margin: 0 0 12px; color: var(--texto, #111827); font-size: 1.1rem; }
+        .nv-modal .nv-msg { margin: 0 0 18px; color: #374151; font-size: .95rem; white-space: pre-line; }
+        .nv-modal label { display: block; font-size: .8rem; color: var(--texto-2, #6B7280); margin: 10px 0 4px; }
         .nv-modal input {
             width: 100%; box-sizing: border-box; padding: 9px 10px;
-            border: 1px solid #ccc; border-radius: 6px; font-size: .95rem;
+            border: 1px solid #D0D5DD; border-radius: var(--radio, 6px); font-size: .95rem;
             font-family: 'Inter', sans-serif;
         }
-        .nv-modal input:focus { outline: none; border-color: #c67f00; }
+        .nv-modal input:focus { outline: none; border-color: var(--marca, #9A6B12); }
         .nv-botones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
         .nv-btn {
-            border: none; border-radius: 8px; padding: 9px 20px;
-            font-weight: 700; font-size: .9rem; cursor: pointer;
+            border: none; border-radius: var(--radio, 6px); padding: 9px 20px;
+            font-weight: 600; font-size: .9rem; cursor: pointer;
             font-family: 'Inter', sans-serif;
         }
-        .nv-btn-aceptar { background: #c67f00; color: #fff; }
-        .nv-btn-aceptar:hover { background: #a56a00; }
-        .nv-btn-cancelar { background: #eee; color: #444; }
-        .nv-btn-cancelar:hover { background: #ddd; }
+        .nv-btn-aceptar { background: var(--marca, #9A6B12); color: #fff; }
+        .nv-btn-aceptar:hover { background: var(--marca-hover, #7F5810); }
+        .nv-btn-cancelar { background: #fff; color: #374151; box-shadow: inset 0 0 0 1px #D0D5DD; }
+        .nv-btn-cancelar:hover { background: #F9FAFB; }
 
         .nv-toasts {
             position: fixed; top: 18px; right: 18px; z-index: 300;
             display: flex; flex-direction: column; gap: 10px;
         }
         .nv-toast {
-            background: #fff; border-left: 5px solid #c67f00;
-            padding: 12px 18px; border-radius: 8px;
+            background: #fff; border-left: 5px solid var(--marca, #9A6B12);
+            padding: 12px 18px; border-radius: var(--radio-card, 8px);
             box-shadow: 0 4px 16px rgba(0,0,0,.18);
-            font-family: 'Inter', sans-serif; font-size: .9rem; color: #333;
+            font-family: 'Inter', sans-serif; font-size: .9rem; color: var(--texto, #111827);
             max-width: 340px;
             animation: nvSlideIn .25s ease;
         }
-        .nv-toast.ok    { border-left-color: #2e7d32; }
-        .nv-toast.error { border-left-color: #c62828; }
+        .nv-toast.ok    { border-left-color: var(--ok, #15803D); }
+        .nv-toast.error { border-left-color: var(--peligro, #B42318); }
         @keyframes nvSlideIn {
             from { transform: translateX(30px); opacity: 0; }
             to   { transform: translateX(0);    opacity: 1; }

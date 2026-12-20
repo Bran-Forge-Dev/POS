@@ -3,9 +3,10 @@ let productos = [];
 
 const tablaBody = document.getElementById("tablaProductosBody");
 
-function celda(texto) {
+function celda(texto, clase) {
     const td = document.createElement("td");
     td.textContent = texto;
+    if (clase) td.className = clase;
     return td;
 }
 
@@ -33,10 +34,10 @@ function renderizarProductos() {
         const fila = document.createElement("tr");
         fila.appendChild(celda(producto.codigo));
         fila.appendChild(celda(producto.descripcion));
-        fila.appendChild(celda(`$${Number(producto.costo).toFixed(2)}`));
-        fila.appendChild(celda(`$${Number(producto.venta).toFixed(2)}`));
-        fila.appendChild(celda(`$${Number(producto.mayoreo).toFixed(2)}`));
-        const tdCantidad = celda(String(producto.cantidad));
+        fila.appendChild(celda(formatoMoneda(producto.costo), "num"));
+        fila.appendChild(celda(formatoMoneda(producto.venta), "num"));
+        fila.appendChild(celda(formatoMoneda(producto.mayoreo), "num"));
+        const tdCantidad = celda(String(producto.cantidad), "num");
         // Stock bajo: en o por debajo del mínimo configurado
         if (Number(producto.minimo) > 0 && producto.cantidad <= producto.minimo) {
             tdCantidad.classList.add("stock-bajo");

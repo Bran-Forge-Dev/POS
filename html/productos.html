@@ -6,6 +6,7 @@
     <title>NeoVenta - Productos</title>
 
     <!-- CSS -->
+    <link href="../css/base.css" rel="stylesheet" />
     <link href="../css/productos.css" rel="stylesheet">
 
     <!-- Line Awesome -->
@@ -15,6 +16,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../js/supabase-config.js"></script>
     <script src="../js/auth.js"></script>
+<script src="../js/formato.js"></script>
 <script src="../js/ui.js"></script>
     <script>requerirSesion();</script>
 </head>
@@ -48,12 +50,12 @@
                 <tr>
                     <th>Código del producto</th>
                     <th>Descripción</th>
-                    <th>Precio costo</th>
-                    <th>Precio venta</th>
-                    <th>Precio mayoreo</th>
-                    <th>Cantidad actual</th>
-                    <th>Eliminar</th>
-                    <th>Editar</th>
+                    <th class="num">Precio costo</th>
+                    <th class="num">Precio venta</th>
+                    <th class="num">Precio mayoreo</th>
+                    <th class="num">Cantidad actual</th>
+                    <th class="centro">Eliminar</th>
+                    <th class="centro">Editar</th>
                 </tr>
             </thead>
 

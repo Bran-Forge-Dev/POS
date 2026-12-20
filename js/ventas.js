@@ -3,7 +3,7 @@
 // Abrir/cerrar van por RPC (cálculo del arqueo en el servidor).
 // ============================================================
 
-const _fmt = n => "$" + Number(n).toFixed(2);
+const _fmt = formatoMoneda;
 const _fmtFecha = iso => new Date(iso).toLocaleString("es-MX",
     { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
@@ -163,9 +163,9 @@ async function cargarVentasHoy() {
         _td(tr, "#" + v.folio);
         _td(tr, _fmtFecha(v.fecha));
         _td(tr, _perfiles[v.cajero_id] || "?");
-        _td(tr, _fmt(v.total));
-        _td(tr, _fmt(v.pago));
-        _td(tr, _fmt(v.cambio));
+        _td(tr, _fmt(v.total), "num");
+        _td(tr, _fmt(v.pago), "num");
+        _td(tr, _fmt(v.cambio), "num");
         const tdEstado = _td(tr, v.cancelada ? "Cancelada" : "Activa");
 
         const tdAccion = document.createElement("td");
@@ -270,8 +270,8 @@ async function cargarReporte() {
         _td(tr, i + 1);
         _td(tr, p.codigo);
         _td(tr, p.descripcion);
-        _td(tr, p.unidades);
-        _td(tr, _fmt(p.importe));
+        _td(tr, p.unidades, "num");
+        _td(tr, _fmt(p.importe), "num");
         tbody.appendChild(tr);
     });
 
@@ -305,21 +305,23 @@ async function cargarHistorial() {
         _td(tr, _perfiles[c.cajero_id] || "?");
         _td(tr, c.cerrado_en ? _fmtFecha(c.cerrado_en) : "—");
         _td(tr, c.estado === "abierto" ? "Abierto" : "Cerrado");
-        _td(tr, _fmt(c.fondo_inicial));
-        _td(tr, c.num_ventas ?? "—");
-        _td(tr, c.total_ventas != null ? _fmt(c.total_ventas) : "—");
-        _td(tr, c.efectivo_contado != null ? _fmt(c.efectivo_contado) : "—");
-        const tdDif = _td(tr, c.diferencia != null ? _fmt(c.diferencia) : "—");
+        _td(tr, _fmt(c.fondo_inicial), "num");
+        _td(tr, c.num_ventas ?? "—", "num");
+        _td(tr, c.total_ventas != null ? _fmt(c.total_ventas) : "—", "num");
+        _td(tr, c.efectivo_contado != null ? _fmt(c.efectivo_contado) : "—", "num");
+        const tdDif = _td(tr, c.diferencia != null ? _fmt(c.diferencia) : "—", "num");
         if (c.diferencia != null) {
-            tdDif.className = Number(c.diferencia) < 0 ? "dif-neg" : Number(c.diferencia) > 0 ? "dif-pos" : "";
+            const dif = Number(c.diferencia);
+            if (dif !== 0) tdDif.classList.add(dif < 0 ? "dif-neg" : "dif-pos");
         }
         tbody.appendChild(tr);
     });
 }
 
-function _td(tr, texto) {
+function _td(tr, texto, clase) {
     const td = document.createElement("td");
     td.textContent = texto;
+    if (clase) td.className = clase;
     tr.appendChild(td);
     return td;
 }

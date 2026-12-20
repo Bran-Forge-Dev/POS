@@ -1,10 +1,3 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Inter', sans-serif;
-}
-
 body {
     min-height: 100vh;
     display: flex;
@@ -43,8 +36,8 @@ body {
 .plan-logo {
     font-size: 2.2rem;
     font-weight: 800;
-    color: #c79a32;
-    text-shadow: 0 2px 8px rgba(0,0,0,.25);
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0,0,0,.45);
 }
 
     .plan-logo .las {
@@ -64,8 +57,8 @@ body {
     display: flex;
     gap: 30px;
     background: #fff;
-    border: 2px solid #c79a32;
-    border-radius: 14px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-card);
     padding: 35px 40px;
     box-shadow: 0 8px 30px rgba(0,0,0,.2);
 }
@@ -78,7 +71,7 @@ body {
     .plan-info h2 {
         font-size: 1.4rem;
         font-weight: 700;
-        color: #222;
+        color: var(--texto);
         margin-bottom: 18px;
     }
 
@@ -96,7 +89,7 @@ body {
     }
 
         .plan-lista li .las {
-            color: #2e7d32;
+            color: var(--ok);
             font-size: 1.1rem;
             line-height: 1.3;
         }
@@ -104,14 +97,14 @@ body {
 /* ---------- Caja de precio ---------- */
 .plan-precio {
     flex: 0 0 250px;
-    background: rgba(209, 166, 70, 0.12);
-    border: 1px solid rgba(199, 154, 50, 0.4);
-    border-radius: 12px;
+    background: var(--marca-suave);
+    border: 1px solid #EBD9B4;
+    border-radius: var(--radio-card);
     padding: 25px 22px;
     text-align: center;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 12px;
 }
 
@@ -120,25 +113,25 @@ body {
     font-weight: 700;
     letter-spacing: .08em;
     text-transform: uppercase;
-    color: #8a6d1f;
+    color: var(--marca-hover);
 }
 
 .precio {
     font-size: 2.6rem;
     font-weight: 800;
-    color: #c79a32;
+    color: var(--marca);
     line-height: 1;
 }
 
 .precio-moneda {
     font-size: 1rem;
     font-weight: 600;
-    color: #8a6d1f;
+    color: var(--marca-hover);
 }
 
 .precio-nota {
     font-size: .8rem;
-    color: #777;
+    color: var(--texto-2);
 }
 
 /* ---------- Botones ---------- */
@@ -146,32 +139,32 @@ body {
 .btn-secundario {
     width: 100%;
     padding: 11px;
-    border-radius: 8px;
-    font-weight: 700;
+    border-radius: var(--radio);
+    font-weight: 600;
     font-size: .92rem;
     cursor: pointer;
     transition: background .25s, color .25s;
 }
 
 .btn-primario {
-    background: #c79a32;
+    background: var(--marca);
     color: #fff;
     border: none;
 }
 
     .btn-primario:hover {
-        background: #a77e22;
+        background: var(--marca-hover);
     }
 
 .btn-secundario {
     background: #fff;
-    color: #555;
-    border: 1px solid #ccc;
+    color: var(--texto);
+    border: 1px solid #D0D5DD;
 }
 
     .btn-secundario:hover {
-        border-color: #c79a32;
-        color: #c79a32;
+        border-color: var(--marca);
+        color: var(--marca);
     }
 
 /* ---------- Volver al login ---------- */

@@ -1,0 +1,153 @@
+/* ============================================================
+   Estilos base compartidos por todas las pantallas de NeoVenta.
+   Cada página carga este archivo antes de su CSS propio.
+   ============================================================ */
+
+:root {
+    --marca: #9A6B12;
+    --marca-hover: #7F5810;
+    --marca-suave: #FBF3E2;
+    --ok: #15803D;
+    --ok-hover: #116A33;
+    --peligro: #B42318;
+    --peligro-hover: #912018;
+    --texto: #111827;
+    --texto-2: #6B7280;
+    --borde: #E4E7EC;
+    --fondo: #F5F6F8;
+    --fondo-tabla: #F9FAFB;
+    --radio: 6px;
+    --radio-card: 8px;
+    --fuente: 'Inter', system-ui, sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--fuente);
+    color: var(--texto);
+    background-color: #fff;
+}
+
+input, select, textarea, button {
+    font-family: inherit;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--marca);
+    box-shadow: 0 0 0 3px rgba(154, 107, 18, .15);
+}
+
+/* ---------- Encabezado de las pantallas internas ---------- */
+
+.encabezado {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 64px;
+    padding: 12px 20px;
+    border-bottom: 2px solid var(--marca);
+    background-color: #fff;
+}
+
+.encabezado > h1,
+.encabezado > .logo {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--texto);
+}
+
+.btn-regresar {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    color: var(--marca);
+    font-size: 26px;
+    text-decoration: none;
+    border: none;
+    background: transparent;
+    transition: color .15s;
+}
+
+.btn-regresar:hover {
+    color: var(--marca-hover);
+}
+
+/* ---------- Tablas ---------- */
+
+.tabla th,
+.tabla-productos th,
+.tabla-proveedores th,
+.tabla-usuarios th {
+    background-color: var(--fondo-tabla);
+    color: var(--texto-2);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    text-align: left;
+    padding: 10px 12px;
+    border: none;
+    border-bottom: 1px solid var(--borde);
+}
+
+.tabla td,
+.tabla-productos td,
+.tabla-proveedores td,
+.tabla-usuarios td {
+    text-align: left;
+    padding: 10px 12px;
+    border: none;
+    border-bottom: 1px solid var(--borde);
+    font-size: 14px;
+}
+
+.tabla th.num,
+.tabla-productos th.num,
+.tabla-proveedores th.num,
+.tabla-usuarios th.num,
+td.num {
+    text-align: right;
+}
+
+.tabla th.centro,
+.tabla-productos th.centro,
+.tabla-proveedores th.centro,
+.tabla-usuarios th.centro,
+td.col-icono {
+    text-align: center;
+}
+
+/* Cifras con ancho fijo para que los montos se alineen en columna */
+.num {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* ---------- Iconos de acción en tablas (editar, eliminar...) ---------- */
+
+td.col-icono i {
+    font-size: 22px;
+    color: var(--texto-2);
+    cursor: pointer;
+    transition: color .15s;
+}
+
+td.col-icono i:hover {
+    color: var(--marca);
+}
+
+td.col-icono i.la-trash-alt:hover {
+    color: var(--peligro);
+}

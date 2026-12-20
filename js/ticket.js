@@ -145,7 +145,7 @@ function nvTicket(v, onCerrar) {
         c2.textContent = it.descripcion;
         c2.style.cssText = TK.td;
         const c3 = document.createElement("td");
-        c3.textContent = "$" + Number(it.importe).toFixed(2);
+        c3.textContent = formatoMoneda(it.importe);
         c3.style.cssText = TK.td + TK.num;
         tr.append(c1, c2, c3);
         tb.appendChild(tr);
@@ -160,7 +160,7 @@ function nvTicket(v, onCerrar) {
         const s1 = document.createElement("span");
         s1.textContent = lbl;
         const s2 = document.createElement("span");
-        s2.textContent = "$" + Number(val).toFixed(2);
+        s2.textContent = formatoMoneda(val);
         d.append(s1, s2);
         return d;
     };

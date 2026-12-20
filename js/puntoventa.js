@@ -70,7 +70,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (!cambioMonto) {
         cambioMonto = document.createElement("span");
         cambioMonto.id = "montoCambio";
-        cambioMonto.textContent = "$0.00";
+        cambioMonto.textContent = formatoMoneda(0);
         cambioContainer.innerHTML = "";
         const lbl = document.createElement("span");
         lbl.textContent = "Cambio:";
@@ -82,24 +82,25 @@ document.addEventListener("DOMContentLoaded", async function () {
     let total = 0;
     let filaSeleccionada = null;
 
-    function celda(texto) {
+    function celda(texto, clase) {
         const td = document.createElement("td");
         td.textContent = texto;
+        if (clase) td.className = clase;
         return td;
     }
 
     function recalcularTotalesYUI() {
         total = 0;
         [...tbody.rows].forEach(row => {
-            const importe = parseFloat(row.cells[4].textContent.replace("$", "").trim()) || 0;
+            const importe = leerMoneda(row.cells[4].textContent);
             total += importe;
         });
         totalSpan.innerHTML = "";
         const lbl = document.createElement("span");
         lbl.textContent = "Total:";
         totalSpan.appendChild(lbl);
-        totalSpan.appendChild(document.createTextNode(" $" + total.toFixed(2)));
-        montoFinalDiv.textContent = `$${total.toFixed(2)}`;
+        totalSpan.appendChild(document.createTextNode(" " + formatoMoneda(total)));
+        montoFinalDiv.textContent = formatoMoneda(total);
     }
 
     function actualizarContadorProductos() {
@@ -123,7 +124,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         total = 0;
         recalcularTotalesYUI();
         actualizarContadorProductos();
-        cambioMonto.textContent = "$0.00";
+        cambioMonto.textContent = formatoMoneda(0);
         inputPago.value = "";
         inputCodigo.value = "";
         inputCodigo.focus();
@@ -168,7 +169,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             const nombre = document.createElement("span");
             nombre.textContent = p.descripcion;
             const info = document.createElement("small");
-            info.textContent = `${p.codigo} · $${Number(p.venta).toFixed(2)}`;
+            info.textContent = `${p.codigo} · ${formatoMoneda(p.venta)}`;
             item.append(nombre, info);
             // mousedown llega antes que el blur del input
             item.addEventListener("mousedown", e => {
@@ -204,8 +205,8 @@ document.addEventListener("DOMContentLoaded", async function () {
             }
             cantidadCell.textContent = cantidadEnTicket;
             // respeta el precio aplicado en la fila (venta o mayoreo)
-            const precioUnit = parseFloat(filaExistente.cells[2].textContent.replace("$", ""));
-            importeCell.textContent = `$${(precioUnit * cantidadEnTicket).toFixed(2)}`;
+            const precioUnit = leerMoneda(filaExistente.cells[2].textContent);
+            importeCell.textContent = formatoMoneda(precioUnit * cantidadEnTicket);
         } else {
             cantidadEnTicket = 1;
             if (producto.cantidad < 1) {
@@ -217,10 +218,10 @@ document.addEventListener("DOMContentLoaded", async function () {
             const fila = document.createElement("tr");
             fila.appendChild(celda(producto.codigo));
             fila.appendChild(celda(producto.descripcion));
-            fila.appendChild(celda(`$${Number(producto.venta).toFixed(2)}`));
-            fila.appendChild(celda("1"));
-            fila.appendChild(celda(`$${Number(producto.venta).toFixed(2)}`));
-            fila.appendChild(celda(String(producto.cantidad)));
+            fila.appendChild(celda(formatoMoneda(producto.venta), "num"));
+            fila.appendChild(celda("1", "num"));
+            fila.appendChild(celda(formatoMoneda(producto.venta), "num"));
+            fila.appendChild(celda(String(producto.cantidad), "num"));
             fila.addEventListener("click", () => seleccionarFila(fila));
             tbody.appendChild(fila);
         }
@@ -325,8 +326,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
         filaSeleccionada.cells[3].textContent = nueva;
         // respeta el precio aplicado en la fila (venta o mayoreo)
-        const precioUnit = parseFloat(filaSeleccionada.cells[2].textContent.replace("$", ""));
-        filaSeleccionada.cells[4].textContent = `$${(precioUnit * nueva).toFixed(2)}`;
+        const precioUnit = leerMoneda(filaSeleccionada.cells[2].textContent);
+        filaSeleccionada.cells[4].textContent = formatoMoneda(precioUnit * nueva);
         recalcularTotalesYUI();
         actualizarContadorProductos();
     });
@@ -346,9 +347,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         const precioNuevo = esMayoreo ? Number(producto.venta) : Number(producto.mayoreo);
         filaSeleccionada.dataset.mayoreo = esMayoreo ? "" : "1";
-        precioCell.textContent = `$${precioNuevo.toFixed(2)}`;
+        precioCell.textContent = formatoMoneda(precioNuevo);
         precioCell.classList.toggle("precio-mayoreo", !esMayoreo);
-        filaSeleccionada.cells[4].textContent = `$${(precioNuevo * cantidad).toFixed(2)}`;
+        filaSeleccionada.cells[4].textContent = formatoMoneda(precioNuevo * cantidad);
 
         recalcularTotalesYUI();
         actualizarContadorProductos();
@@ -371,12 +372,12 @@ document.addEventListener("DOMContentLoaded", async function () {
             return;
         }
         if (pagoVal < totalActual) {
-            toast(`El pago es insuficiente. Faltan $${(totalActual - pagoVal).toFixed(2)}.`, "error");
+            toast(`El pago es insuficiente. Faltan ${formatoMoneda(totalActual - pagoVal)}.`, "error");
             return;
         }
 
         const cambioTotal = pagoVal - totalActual;
-        cambioMonto.textContent = `$${cambioTotal.toFixed(2)}`;
+        cambioMonto.textContent = formatoMoneda(cambioTotal);
 
         // Registrar la venta en el servidor: valida stock, calcula
         // el total y descuenta inventario en UNA transacción
@@ -397,7 +398,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (error) {
             toast("No se pudo registrar la venta: " + error.message, "error");
-            cambioMonto.textContent = "$0.00";
+            cambioMonto.textContent = formatoMoneda(0);
             return;
         }
 
@@ -405,7 +406,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         const ticketItems = [...tbody.rows].map(row => ({
             cantidad: parseInt(row.cells[3].textContent, 10),
             descripcion: row.cells[1].textContent,
-            importe: parseFloat(row.cells[4].textContent.replace("$", ""))
+            importe: leerMoneda(row.cells[4].textContent)
         }));
         nvTicket({
             folio,

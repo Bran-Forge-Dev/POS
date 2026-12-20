@@ -1,169 +1,98 @@
 /* ===============================
-   RESET
-=============================== */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Inter', sans-serif;
-}
-
-body {
-    background-color: #fff;
-    color: #333;
-}
-
-/* ===============================
-   ENCABEZADO
-=============================== */
-.encabezado {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 12px 20px;
-    border-bottom: 2px solid #d1a646;
-    position: relative;
-}
-
-.btn-regresar {
-    position: absolute;
-    left: 15px;
-    color: #d1a646;
-    display: flex;
-    align-items: center;
-    text-decoration: none;
-    font-size: 25px;
-    border: none;
-    background: transparent;
-    transition: color 0.2s ease;
-}
-
-.btn-regresar:hover {
-    color: #c59834;
-}
-
-.logo {
-    font-size: 32px;
-    font-weight: bold;
-    letter-spacing: 2px;
-}
-
-/* ===============================
    TÍTULO + ACCIONES
 =============================== */
 .titulo {
     text-align: center;
-    margin-top: 25px;
-    font-size: 30px;
+    margin-top: 30px;
+    font-size: 24px;
     font-weight: 700;
 }
 
 .header-acciones {
     width: 90%;
-    margin: 20px auto 10px auto;
+    margin: 20px auto 15px auto;
     display: flex;
     justify-content: flex-end;
 }
 
 .btn-agregar {
-    background: #d1a646;
+    background: var(--marca);
     color: white;
     border: none;
-    padding: 12px 22px;
-    font-size: 18px;
-    border-radius: 12px;
+    padding: 10px 18px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: var(--radio);
     cursor: pointer;
     display: inline-flex;
-    gap: 8px;
+    gap: 6px;
     align-items: center;
-    transition: 0.2s ease;
+    transition: background-color .15s;
     text-decoration: none;
 }
 
 .btn-agregar:hover {
-    background: #c59834;
+    background: var(--marca-hover);
 }
 
 .btn-agregar i {
-    font-size: 22px;
+    font-size: 18px;
 }
 
 /* ===============================
-   TABLA CONTENEDOR
+   TABLA
 =============================== */
 .tabla-contenedor {
     width: 100%;
-    padding: 20px 0;
+    padding-bottom: 20px;
 }
 
 .tabla-scroll {
     width: 90%;
     margin: auto;
     overflow-x: auto;
-    border-radius: 10px;
-    box-shadow: 0 0 20px rgba(210, 158, 61, 0.3);
-    padding: 15px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-card);
     background: white;
 }
 
-/* ===============================
-   TABLA PROVEEDORES
-=============================== */
 .tabla-proveedores {
     width: 100%;
-    min-width: 1000px;
+    min-width: 800px;
     border-collapse: collapse;
-    text-align: center;
 }
 
-.tabla-proveedores thead {
-    background-color: #d1a646;
-    color: white;
-}
-
-.tabla-proveedores th,
-.tabla-proveedores td {
-    padding: 12px;
-    border: 1px solid #f2d9a2;
-    height: 42px;
+.tabla-proveedores th {
     white-space: nowrap;
 }
 
+.tabla-proveedores tbody tr:last-child td {
+    border-bottom: none;
+}
+
 .tabla-proveedores tbody tr:hover {
-    background-color: #fff7e1;
+    background-color: var(--fondo-tabla);
 }
 
-/* ===============================
-   ESTILOS COPIADOS: ICONOS
-=============================== */
-.tabla-proveedores td i {
-    font-size: 26px;      /* Estilo copiado */
-    color: #c67f00;      /* Estilo copiado */
-    cursor: pointer;     /* Estilo copiado */
-    transition: 0.2s ease;
-}
-
-.tabla-proveedores td i:hover {
-    color: #a56a00;      /* Estilo copiado */
-    transform: scale(1.1);
+.tabla-proveedores .col-icono {
+    width: 70px;
 }
 
 /* ---------------- MENSAJE VACÍO ---------------- */
 .mensaje-vacio {
     text-align: center;
     padding: 20px;
-    font-size: 18px;
-    color: #888;
+    font-size: 16px;
+    color: var(--texto-2);
 }
 
 /* ===============================
    RESPONSIVIDAD
 =============================== */
 @media (max-width: 900px) {
-    .logo, .titulo { font-size: 26px; }
-    .btn-agregar { font-size: 16px; padding: 10px 18px; }
+    .titulo { font-size: 22px; }
 }
 
 @media (max-width: 600px) {
-    .logo, .titulo { font-size: 22px; }
+    .titulo { font-size: 20px; }
 }

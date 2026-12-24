@@ -151,3 +151,200 @@ td.col-icono i:hover {
 td.col-icono i.la-trash-alt:hover {
     color: var(--peligro);
 }
+
+/* ---------- Barra lateral (js/nav.js) ---------- */
+
+body.con-lateral {
+    padding-left: 220px;
+}
+
+/* La barra ya muestra la marca y la sección actual */
+body.con-lateral > .encabezado {
+    display: none;
+}
+
+.lateral {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    width: 220px;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-right: 1px solid var(--borde);
+    text-align: left;
+}
+
+.lateral-cabeza {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    padding: 0 20px;
+    border-bottom: 1px solid var(--borde);
+}
+
+.lateral-marca {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--texto);
+    text-decoration: none;
+}
+
+.lateral-toggle {
+    display: none;
+    width: 36px;
+    height: 36px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    background: #fff;
+    color: var(--texto);
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.lateral-cuerpo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.lateral-links {
+    flex: 1;
+    list-style: none;
+    padding: 12px 10px;
+    overflow-y: auto;
+}
+
+.lateral-links a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 12px;
+    margin-bottom: 2px;
+    border-radius: var(--radio);
+    color: #374151;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.lateral-links a i {
+    font-size: 20px;
+    color: var(--texto-2);
+}
+
+.lateral-links a:hover {
+    background: var(--fondo);
+}
+
+.lateral-links a.activo {
+    background: var(--marca-suave);
+    color: var(--marca-hover);
+    font-weight: 600;
+}
+
+.lateral-links a.activo i {
+    color: var(--marca);
+}
+
+.lateral-pie {
+    padding: 12px 10px 16px;
+    border-top: 1px solid var(--borde);
+}
+
+.lateral-usuario {
+    display: flex;
+    flex-direction: column;
+    padding: 4px 12px 10px;
+    font-size: 13px;
+}
+
+.lateral-usuario span {
+    color: var(--texto-2);
+    font-size: 12px;
+}
+
+.lateral-accion {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    height: 34px;
+    padding: 0 12px;
+    border: none;
+    border-radius: var(--radio);
+    background: none;
+    color: var(--texto-2);
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.lateral-accion[hidden] {
+    display: none;
+}
+
+.lateral-accion i {
+    font-size: 18px;
+}
+
+.lateral-accion:hover {
+    background: var(--fondo);
+    color: var(--texto);
+}
+
+.lateral-accion.salir:hover {
+    background: #FEF3F2;
+    color: var(--peligro);
+}
+
+@media (max-width: 900px) {
+    body.con-lateral {
+        padding-left: 0;
+    }
+
+    .lateral {
+        position: sticky;
+        bottom: auto;
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid var(--borde);
+    }
+
+    .lateral-cabeza {
+        height: 56px;
+        border-bottom: none;
+    }
+
+    .lateral-toggle {
+        display: flex;
+    }
+
+    .lateral-cuerpo {
+        display: none;
+        border-top: 1px solid var(--borde);
+        max-height: calc(100vh - 56px);
+        overflow-y: auto;
+    }
+
+    .lateral.abierta .lateral-cuerpo {
+        display: flex;
+    }
+}
+
+@media print {
+    body.con-lateral {
+        padding-left: 0;
+    }
+
+    .lateral {
+        display: none;
+    }
+}

@@ -1,152 +1,118 @@
 body {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
+    background-color: var(--fondo);
 }
 
-header {
-    display: flex;
-    justify-content: space-between; /* Logo a la izquierda, logout a la derecha */
-    align-items: center;
-    padding: 16px 40px;
-    border-bottom: 2px solid var(--marca);
-    background-color: #fff;
-    position: relative;
+.inicio {
+    max-width: 880px;
+    padding: 32px 32px 48px;
 }
 
-.logo {
+.inicio-saludo {
     font-size: 24px;
     font-weight: 700;
-    color: var(--texto);
 }
 
-#usuario-activo {
+.inicio-detalle {
+    margin-top: 4px;
     color: var(--texto-2);
     font-size: 14px;
-    font-weight: 500;
+    min-height: 20px;
 }
 
-.logout {
-    font-weight: 600;
-    color: var(--peligro);
-    text-decoration: none;
-    font-size: 15px;
-    transition: background-color .15s, color .15s;
-    padding: 8px 12px;
-    border-radius: var(--radio);
-    display: inline-block;
-}
-
-    .logout:hover {
-        color: var(--peligro-hover);
-        background-color: #FEF3F2;
-    }
-
-main {
-    flex: 1;
+.acceso {
     display: flex;
-    justify-content: center;
     align-items: center;
-}
-
-.menu {
-    display: flex;
-    justify-content: center;
-    gap: 32px;
-    flex-wrap: wrap;
-    margin-top: 30px;
-}
-
-.card {
+    gap: 14px;
+    padding: 16px 18px;
+    background: #fff;
     border: 1px solid var(--borde);
     border-radius: var(--radio-card);
-    width: 280px;
-    text-align: center;
-    padding: 25px;
-    background: #fff;
-    transition: border-color .15s, box-shadow .15s;
-}
-
-    .card:hover {
-        border-color: #D0D5DD;
-        box-shadow: 0 4px 12px rgba(16, 24, 40, .06);
-    }
-
-/* Ícono arriba de cada cuadro */
-.icon-circle {
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin: 0 auto 15px;
-    color: var(--marca);
-    font-size: 34px;
-    background-color: var(--marca-suave);
-}
-
-.card p {
-    font-size: 15px;
-    color: var(--texto-2);
-    margin-bottom: 18px;
-    line-height: 1.4;
-}
-
-footer {
-    position: fixed;
-    bottom: 20px;
-    right: 25px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-}
-
-    footer i {
-        color: var(--texto-2);
-        font-size: 30px;
-        cursor: pointer;
-        transition: color .15s;
-    }
-
-        footer i:hover {
-            color: var(--marca);
-        }
-
-/*  Responsivo */
-@media (max-width: 900px) {
-    .menu {
-        flex-direction: column;
-        align-items: center;
-        gap: 25px;
-    }
-
-    .card {
-        width: 85%;
-    }
-}
-
-/* Enlaces como botón */
-.btn-card {
-    display: inline-block;
-    background-color: var(--marca);
-    color: white;
-    font-weight: 600;
-    border: none;
-    border-radius: var(--radio);
-    padding: 10px 30px;
-    cursor: pointer;
-    font-size: 15px;
-    transition: background-color .15s;
+    color: var(--texto);
     text-decoration: none;
 }
 
-    .btn-card:hover {
-        background-color: var(--marca-hover);
+.acceso[hidden] {
+    display: none;
+}
+
+.acceso:hover {
+    border-color: #D0D5DD;
+    background: #FCFCFD;
+}
+
+.acceso i {
+    font-size: 26px;
+    color: var(--marca);
+}
+
+.acceso span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.acceso b {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.acceso small {
+    color: var(--texto-2);
+    font-size: 13px;
+}
+
+.acceso.principal {
+    margin: 24px 0 16px;
+    padding: 20px 22px;
+    background: var(--marca);
+    border-color: var(--marca);
+    color: #fff;
+}
+
+.acceso.principal:hover {
+    background: var(--marca-hover);
+}
+
+.acceso.principal i,
+.acceso.principal small {
+    color: #fff;
+}
+
+.acceso.principal i {
+    font-size: 32px;
+}
+
+.acceso.principal b {
+    font-size: 18px;
+}
+
+.acceso.principal small {
+    opacity: .85;
+}
+
+.acceso kbd {
+    margin-left: auto;
+    padding: 6px 14px;
+    border-radius: var(--radio);
+    background: rgba(255, 255, 255, .16);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.accesos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (max-width: 600px) {
+    .inicio {
+        padding: 20px 16px 32px;
     }
 
-    .btn-card.disabled {
-        opacity: 0.5;
-        pointer-events: none;
-        cursor: default;
+    .accesos {
+        grid-template-columns: minmax(0, 1fr);
     }
+}

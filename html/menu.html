@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8"/>
@@ -9,61 +10,72 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/supabase-config.js"></script>
   <script src="../js/auth.js"></script>
-<script src="../js/ui.js"></script>
+  <script src="../js/ui.js"></script>
+  <script src="../js/nav.js"></script>
   <script>requerirSesion();</script>
-  <title>NeoVenta - Menú Principal</title>
+  <title>NeoVenta - Inicio</title>
 </head>
 
 <body>
-      <header>
-        <div class="logo">NeoVenta</div>
-        <span id="usuario-activo"></span>
-        <a href="../index.html" class="logout">Cerrar sesión</a>
-      </header>
+  <main class="inicio">
+    <h1 class="inicio-saludo" id="saludo">Inicio</h1>
+    <p class="inicio-detalle" id="detalle"></p>
 
-      <main>
-        <section class="menu">
-          <div class="card">
-            <div class="icon-circle">
-              <i class="las la-cash-register"></i>
-            </div>
-            <p>Apertura y cierre de caja <br />Punto de venta</p>
-            <a href="ventas.html" class="btn-card">Ventas</a>
-          </div>
+    <a href="PuntodeVenta.html" class="acceso principal">
+      <i class="las la-cash-register"></i>
+      <span>
+        <b>Punto de venta</b>
+        <small>Cobrar productos y emitir ticket</small>
+      </span>
+      <kbd>Vender</kbd>
+    </a>
 
-          <div class="card">
-            <div class="icon-circle">
-              <i class="las la-book-open"></i>
-            </div>
-            <p>Visualizar usuarios, clientes,<br /> proveedores y productos</p>
-            <a href="Catalogos.html" class="btn-card">Catálogos</a>
-          </div>
+    <div class="accesos">
+      <a href="ventas.html" class="acceso">
+        <i class="las la-receipt"></i>
+        <span>
+          <b>Ventas y caja</b>
+          <small>Abrir y cerrar corte, ventas del día</small>
+        </span>
+      </a>
+      <a href="ventas.html#reportes" class="acceso">
+        <i class="las la-chart-bar"></i>
+        <span>
+          <b>Reportes</b>
+          <small>Productos más vendidos e historial de cortes</small>
+        </span>
+      </a>
+      <a href="productos.html" class="acceso">
+        <i class="las la-box"></i>
+        <span>
+          <b>Productos</b>
+          <small>Precios, existencias y altas</small>
+        </span>
+      </a>
+      <a href="proveedores.html" class="acceso">
+        <i class="las la-truck"></i>
+        <span>
+          <b>Proveedores</b>
+          <small>Contactos y altas de proveedores</small>
+        </span>
+      </a>
+      <a href="ControlUsuarios.html" class="acceso" id="accesoUsuarios" hidden>
+        <i class="las la-user-friends"></i>
+        <span>
+          <b>Usuarios</b>
+          <small>Cuentas, roles y contraseñas</small>
+        </span>
+      </a>
+      <a href="tiendas.html" class="acceso" id="accesoTiendas" hidden>
+        <i class="las la-store-alt"></i>
+        <span>
+          <b>Tiendas</b>
+          <small>Alta de tiendas y sus administradores</small>
+        </span>
+      </a>
+    </div>
+  </main>
 
-          <div class="card">
-            <div class="icon-circle">
-              <i class="las la-calendar-check"></i>
-            </div>
-            <p>Productos más vendidos<br />Ventas del día y cortes</p>
-            <a href="ventas.html#reportes" class="btn-card">Reportes</a>
-          </div>
-
-          <div class="card" id="cardTiendas" hidden>
-            <div class="icon-circle">
-              <i class="las la-store-alt"></i>
-            </div>
-            <p>Alta de tiendas y<br />sus administradores</p>
-            <a href="tiendas.html" class="btn-card">Tiendas</a>
-          </div>
-        </section>
-      </main>
-
-      <footer>
-        <a id="linkSoporte" href="#" hidden title="Soporte por correo">
-          <i class="las la-headset"></i>
-        </a>
-        <i class="las la-user-cog" id="iconoAjustes" title="Cambiar contraseña"></i>
-      </footer>
-
-    <script src="../js/menu.js"></script>
+  <script src="../js/menu.js"></script>
 </body>
 </html>

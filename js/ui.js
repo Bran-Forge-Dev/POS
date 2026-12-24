@@ -176,3 +176,28 @@ async function preguntar(mensaje, valorInicial = "") {
 async function preguntarCampos(titulo, campos) {
     return _nvModal({ titulo, campos });
 }
+
+// ---------- Tablas como tarjetas en celular ----------
+// En pantallas angostas (ver base.css) cada fila se muestra como tarjeta
+// y cada celda necesita el nombre de su columna en data-label.
+const _TABLAS_TARJETA = ".tabla-productos, .tabla-proveedores, .tabla-usuarios";
+
+function _etiquetarFilas(tabla) {
+    const titulos = [...tabla.querySelectorAll("thead th")]
+        .filter(th => !th.hidden)
+        .map(th => th.textContent.trim());
+    tabla.querySelectorAll("tbody tr").forEach(tr => {
+        [...tr.children].forEach((td, i) => {
+            if (titulos[i]) td.dataset.label = titulos[i];
+        });
+    });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(_TABLAS_TARJETA).forEach(tabla => {
+        const tbody = tabla.querySelector("tbody");
+        if (!tbody) return;
+        _etiquetarFilas(tabla);
+        new MutationObserver(() => _etiquetarFilas(tabla)).observe(tbody, { childList: true });
+    });
+});

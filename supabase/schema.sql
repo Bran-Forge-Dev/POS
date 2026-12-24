@@ -102,7 +102,8 @@ create table if not exists pos_ventas (
     -- cancelación: la venta no se borra, queda el audit trail
     cancelada boolean not null default false,
     cancelada_en timestamptz,
-    cancelada_por uuid references auth.users(id)
+    cancelada_por uuid references auth.users(id),
+    cancelada_motivo text
 );
 
 -- Detalle: copia codigo/descripcion/precio para conservar
@@ -346,7 +347,8 @@ $$;
 -- Cancelar venta: la marca (sin borrarla) y regresa el stock
 -- en una transacción. admin cancela cualquiera de su tienda;
 -- el cajero solo las suyas mientras su corte siga abierto.
-create or replace function pos_cancelar_venta(p_folio bigint)
+drop function if exists pos_cancelar_venta(bigint);
+create or replace function pos_cancelar_venta(p_folio bigint, p_motivo text default null)
 returns boolean
 language plpgsql security definer
 set search_path = public
@@ -354,10 +356,14 @@ as $$
 declare
     v_tienda uuid;
     v_venta pos_ventas;
+    v_motivo text := left(btrim(coalesce(p_motivo, '')), 200);
 begin
     v_tienda := pos_mi_tienda();  -- null si no tiene perfil o está desactivado
     if v_tienda is null then
         raise exception 'Usuario no autorizado en NeoVenta';
+    end if;
+    if length(v_motivo) < 3 then
+        raise exception 'Escribe el motivo de la cancelación';
     end if;
 
     select * into v_venta
@@ -387,7 +393,8 @@ begin
     update pos_ventas set
         cancelada      = true,
         cancelada_en   = now(),
-        cancelada_por  = auth.uid()
+        cancelada_por  = auth.uid(),
+        cancelada_motivo = v_motivo
     where folio = p_folio;
 
     update pos_productos p
@@ -407,8 +414,8 @@ revoke all on function pos_abrir_corte(numeric) from public;
 revoke all on function pos_cerrar_corte(numeric) from public;
 grant execute on function pos_abrir_corte(numeric) to authenticated;
 grant execute on function pos_cerrar_corte(numeric) to authenticated;
-revoke all on function pos_cancelar_venta(bigint) from public;
-grant execute on function pos_cancelar_venta(bigint) to authenticated;
+revoke all on function pos_cancelar_venta(bigint, text) from public;
+grant execute on function pos_cancelar_venta(bigint, text) to authenticated;
 
 -- ---------- REPORTES (RPC) ----------
 

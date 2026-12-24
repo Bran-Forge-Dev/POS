@@ -137,9 +137,16 @@ async function editarUsuario(index) {
     const [cuenta, rol, telefono, correo] = valores;
     if (!cuenta.trim() || !rol.trim() || !telefono.trim() || !correo.trim()) return;
 
+    const rolNuevo = rol.trim().toLowerCase();
+    const rolesValidos = usuario.rol === "superadmin" ? ["superadmin"] : ["admin", "cajero"];
+    if (!rolesValidos.includes(rolNuevo)) {
+        toast("Rol no válido: usa admin o cajero.", "error");
+        return;
+    }
+
     const cambios = {
         cuenta: cuenta.trim().toLowerCase(),
-        rol: rol.trim().toLowerCase(),
+        rol: rolNuevo,
         telefono: telefono.trim(),
         correo: correo.trim()
     };

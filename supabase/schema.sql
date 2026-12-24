@@ -193,7 +193,7 @@ declare
     v_tienda uuid;
     v_id bigint;
 begin
-    select tienda_id into v_tienda from pos_perfiles where id = auth.uid();
+    v_tienda := pos_mi_tienda();  -- null si no tiene perfil o está desactivado
     if v_tienda is null then
         raise exception 'Usuario no autorizado en NeoVenta';
     end if;
@@ -221,7 +221,7 @@ declare
     v_total numeric;
     v_num int;
 begin
-    select tienda_id into v_tienda from pos_perfiles where id = auth.uid();
+    v_tienda := pos_mi_tienda();  -- null si no tiene perfil o está desactivado
     if v_tienda is null then
         raise exception 'Usuario no autorizado en NeoVenta';
     end if;
@@ -239,6 +239,7 @@ begin
     into v_total, v_num
     from pos_ventas
     where corte_id = v_corte.id
+      and tienda_id = v_tienda
       and not cancelada;
 
     update pos_cortes set
@@ -276,7 +277,7 @@ declare
     item jsonb;
     prod record;
 begin
-    select tienda_id into v_tienda from pos_perfiles where id = auth.uid();
+    v_tienda := pos_mi_tienda();  -- null si no tiene perfil o está desactivado
     if v_tienda is null then
         raise exception 'Usuario no autorizado en NeoVenta';
     end if;
@@ -334,7 +335,8 @@ begin
                     then p.mayoreo else p.venta end,
                (item->>'cantidad')::int
         from pos_productos p
-        where p.id = (item->>'producto_id')::bigint;
+        where p.id = (item->>'producto_id')::bigint
+          and p.tienda_id = v_tienda;
     end loop;
 
     return v_folio;
@@ -353,7 +355,7 @@ declare
     v_tienda uuid;
     v_venta pos_ventas;
 begin
-    select tienda_id into v_tienda from pos_perfiles where id = auth.uid();
+    v_tienda := pos_mi_tienda();  -- null si no tiene perfil o está desactivado
     if v_tienda is null then
         raise exception 'Usuario no autorizado en NeoVenta';
     end if;
@@ -453,21 +455,16 @@ create policy "tiendas_superadmin" on pos_tiendas
     using (pos_es_superadmin())
     with check (pos_es_superadmin());
 
--- cortes: visibles para toda la tienda (la caja se comparte);
--- escritura solo dentro de la propia tienda
+-- cortes: visibles para toda la tienda (la caja se comparte).
+-- Sin políticas de escritura: solo se abren y cierran con
+-- pos_abrir_corte / pos_cerrar_corte.
 create policy "cortes_lectura" on pos_cortes
     for select to authenticated
     using (tienda_id = pos_mi_tienda() or pos_es_superadmin());
-create policy "cortes_insert" on pos_cortes
-    for insert to authenticated
-    with check (tienda_id = pos_mi_tienda() or pos_es_superadmin());
-create policy "cortes_update" on pos_cortes
-    for update to authenticated
-    using (tienda_id = pos_mi_tienda() or pos_es_superadmin())
-    with check (tienda_id = pos_mi_tienda() or pos_es_superadmin());
 
 -- perfiles: usuarios de la misma tienda se ven entre sí
--- (necesario para el listado de Control de Usuarios)
+-- (necesario para el listado de Control de Usuarios).
+-- Solo el superadmin puede asignar el rol superadmin.
 create policy "perfiles_lectura" on pos_perfiles
     for select to authenticated
     using (id = auth.uid() or tienda_id = pos_mi_tienda() or pos_es_superadmin());
@@ -475,12 +472,15 @@ create policy "perfiles_admin_insert" on pos_perfiles
     for insert to authenticated
     with check (
         pos_es_superadmin()
-        or (pos_es_admin() and tienda_id = pos_mi_tienda())
+        or (pos_es_admin() and tienda_id = pos_mi_tienda() and rol <> 'superadmin')
     );
 create policy "perfiles_admin_update" on pos_perfiles
     for update to authenticated
     using (pos_es_superadmin() or (pos_es_admin() and tienda_id = pos_mi_tienda()))
-    with check (pos_es_superadmin() or (pos_es_admin() and tienda_id = pos_mi_tienda()));
+    with check (
+        pos_es_superadmin()
+        or (pos_es_admin() and tienda_id = pos_mi_tienda() and rol <> 'superadmin')
+    );
 create policy "perfiles_admin_delete" on pos_perfiles
     for delete to authenticated
     using (pos_es_superadmin() or (pos_es_admin() and tienda_id = pos_mi_tienda()));
@@ -515,15 +515,9 @@ create policy "proveedores_admin_delete" on pos_proveedores
     for delete to authenticated
     using (pos_es_superadmin() or (pos_es_admin() and tienda_id = pos_mi_tienda()));
 
--- ventas: cajero inserta en su tienda y ve las suyas;
--- admin ve todas las de su tienda; superadmin todo
-create policy "ventas_insert" on pos_ventas
-    for insert to authenticated
-    with check (
-        cajero_id = auth.uid()
-        and tienda_id = pos_mi_tienda()
-        and pos_tiene_perfil()
-    );
+-- ventas: cajero ve las suyas; admin todas las de su tienda;
+-- superadmin todo. Sin política de insert: las ventas solo
+-- entran por pos_registrar_venta.
 create policy "ventas_lectura" on pos_ventas
     for select to authenticated
     using (
@@ -532,16 +526,6 @@ create policy "ventas_lectura" on pos_ventas
     );
 
 -- detalle_venta: sigue el acceso de su venta padre
-create policy "detalle_insert" on pos_detalle_venta
-    for insert to authenticated
-    with check (
-        exists (
-            select 1 from pos_ventas v
-            where v.folio = pos_detalle_venta.venta_id
-              and v.cajero_id = auth.uid()
-              and v.tienda_id = pos_mi_tienda()
-        )
-    );
 create policy "detalle_lectura" on pos_detalle_venta
     for select to authenticated
     using (

@@ -59,6 +59,11 @@ async function requerirRol(...roles) {
     }
 }
 
+// Pantalla de entrada según el rol: el cajero va directo a vender
+function paginaInicio(perfil) {
+    return perfil && perfil.rol === "cajero" ? "PuntodeVenta.html" : "menu.html";
+}
+
 // Limpia el perfil cacheado (al cerrar sesión o al entrar con
 // otra cuenta: el caché de la anterior no debe seguir sirviendo)
 function limpiarPerfilCache() {

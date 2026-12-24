@@ -2,117 +2,203 @@ body {
     background-color: var(--fondo);
 }
 
-.inicio {
-    max-width: 880px;
-    padding: 32px 32px 48px;
+.resumen {
+    max-width: 1100px;
+    padding: 24px 32px 48px;
 }
 
-.inicio-saludo {
-    font-size: 24px;
+.resumen-cabeza {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.resumen-cabeza h1 {
+    font-size: 22px;
     font-weight: 700;
 }
 
-.inicio-detalle {
-    margin-top: 4px;
+.resumen-cabeza p {
+    margin-top: 2px;
     color: var(--texto-2);
     font-size: 14px;
     min-height: 20px;
 }
 
-.acceso {
-    display: flex;
+.btn-vender {
+    display: inline-flex;
     align-items: center;
-    gap: 14px;
+    gap: 8px;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: var(--radio);
+    background: var(--ok);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn-vender i {
+    font-size: 20px;
+}
+
+.btn-vender:hover {
+    background: var(--ok-hover);
+}
+
+/* ---------- Indicadores ---------- */
+
+.indicadores {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.indicador {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     padding: 16px 18px;
     background: #fff;
     border: 1px solid var(--borde);
+    border-left: 3px solid var(--borde);
     border-radius: var(--radio-card);
     color: var(--texto);
     text-decoration: none;
 }
 
-.acceso[hidden] {
-    display: none;
-}
-
-.acceso:hover {
-    border-color: #D0D5DD;
+a.indicador:hover {
     background: #FCFCFD;
 }
 
-.acceso i {
-    font-size: 26px;
-    color: var(--marca);
-}
-
-.acceso span {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-}
-
-.acceso b {
-    font-size: 15px;
+.indicador .etiqueta {
+    color: var(--texto-2);
+    font-size: 12px;
     font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .03em;
 }
 
-.acceso small {
+.indicador b {
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.indicador small {
     color: var(--texto-2);
     font-size: 13px;
 }
 
-.acceso.principal {
-    margin: 24px 0 16px;
-    padding: 20px 22px;
-    background: var(--marca);
-    border-color: var(--marca);
-    color: #fff;
+.indicador.ok {
+    border-left-color: var(--ok);
 }
 
-.acceso.principal:hover {
-    background: var(--marca-hover);
+.indicador.ok b {
+    color: var(--ok);
 }
 
-.acceso.principal i,
-.acceso.principal small {
-    color: #fff;
+.indicador.alerta {
+    border-left-color: var(--peligro);
 }
 
-.acceso.principal i {
-    font-size: 32px;
+.indicador.alerta b {
+    color: var(--peligro);
 }
 
-.acceso.principal b {
-    font-size: 18px;
+/* ---------- Tablas ---------- */
+
+.resumen-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 16px;
+    align-items: start;
 }
 
-.acceso.principal small {
-    opacity: .85;
+.tarjeta {
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-card);
+    overflow: hidden;
 }
 
-.acceso kbd {
-    margin-left: auto;
-    padding: 6px 14px;
-    border-radius: var(--radio);
-    background: rgba(255, 255, 255, .16);
-    font-family: inherit;
-    font-size: 14px;
+.tarjeta-cabeza {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+}
+
+.tarjeta-cabeza h2 {
+    font-size: 15px;
     font-weight: 600;
 }
 
-.accesos {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+.tarjeta-cabeza a {
+    color: var(--marca);
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.tarjeta-cabeza a:hover {
+    text-decoration: underline;
+}
+
+.tarjeta .tabla {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.tarjeta .tabla tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.tarjeta td.falta {
+    color: var(--peligro);
+    font-weight: 600;
+}
+
+.tarjeta tr.cancelada td {
+    color: var(--texto-2);
+    text-decoration: line-through;
+}
+
+.vacio {
+    padding: 20px 16px;
+    color: var(--texto-2);
+    font-size: 14px;
+}
+
+@media (max-width: 1100px) {
+    .indicadores {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .resumen-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 @media (max-width: 600px) {
-    .inicio {
-        padding: 20px 16px 32px;
+    .resumen {
+        padding: 16px;
     }
 
-    .accesos {
+    .resumen-cabeza {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn-vender {
+        justify-content: center;
+    }
+
+    .indicadores {
         grid-template-columns: minmax(0, 1fr);
     }
 }

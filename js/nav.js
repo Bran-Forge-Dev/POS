@@ -6,7 +6,7 @@
 
 (function () {
     const SECCIONES = [
-        { href: "menu.html", texto: "Inicio", icono: "la-home" },
+        { href: "menu.html", texto: "Resumen", icono: "la-home", roles: ["admin", "superadmin"] },
         { href: "PuntodeVenta.html", texto: "Punto de venta", icono: "la-cash-register" },
         { href: "ventas.html", texto: "Ventas y caja", icono: "la-receipt" },
         { href: "ventas.html#reportes", texto: "Reportes", icono: "la-chart-bar" },
@@ -132,6 +132,7 @@
 
         const perfil = await getPerfil();
         if (!perfil) return;
+        nav.querySelector(".lateral-marca").href = paginaInicio(perfil);
         nav.querySelector("#navCuenta").textContent = perfil.cuenta;
         const tienda = perfil.pos_tiendas ? ` · ${perfil.pos_tiendas.nombre}` : "";
         nav.querySelector("#navDetalle").textContent = perfil.rol + tienda;

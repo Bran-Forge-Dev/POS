@@ -1,8 +1,8 @@
 document.addEventListener("DOMContentLoaded", async function () {
-    // Si ya hay sesión activa, ir directo al menú
+    // Si ya hay sesión activa, ir directo a la pantalla de su rol
     const sesion = await getSesion();
     if (sesion) {
-        window.location.replace("html/menu.html");
+        window.location.replace("html/" + paginaInicio(await getPerfil()));
         return;
     }
 
@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (!error) {
             // El caché puede tener el perfil de otra cuenta previa
             limpiarPerfilCache();
-            window.location.href = "html/menu.html";
+            window.location.href = "html/" + paginaInicio(await getPerfil());
         } else {
             console.error("Error de login:", error.message);
             mensajeError.textContent = "Usuario o contraseña incorrectos. (" + error.message + ")";

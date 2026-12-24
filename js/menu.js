@@ -13,10 +13,10 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     const fecha = new Date().toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
-    const tienda = perfil && perfil.pos_tiendas ? ` · ${perfil.pos_tiendas.nombre}` : "";
+    const tienda = perfil && perfil.pos_tiendas ? ` · ${perfil.pos_tiendas.nombre}` : " · Todas las tiendas";
     document.getElementById("fechaHoy").textContent = fecha.charAt(0).toUpperCase() + fecha.slice(1) + tienda;
 
-    await Promise.all([cargarCaja(), cargarVentas(), cargarBajos()]);
+    await Promise.all([cargarCaja(perfil && perfil.rol === "superadmin"), cargarVentas(), cargarBajos()]);
 });
 
 function _celda(tr, texto, clase) {
@@ -26,16 +26,21 @@ function _celda(tr, texto, clase) {
     tr.appendChild(td);
 }
 
-async function cargarCaja() {
+async function cargarCaja(todas) {
     const { data } = await _supabase
         .from("pos_cortes")
         .select("abierto_en, fondo_inicial")
-        .eq("estado", "abierto")
-        .limit(1);
-    const corte = data && data[0];
+        .eq("estado", "abierto");
+    const abiertas = data || [];
+    const corte = abiertas[0];
     const ind = document.getElementById("indCaja");
     ind.classList.toggle("ok", !!corte);
     ind.classList.toggle("alerta", !corte);
+    if (todas) {
+        document.getElementById("cajaEstado").textContent = `${abiertas.length} ${abiertas.length === 1 ? "abierta" : "abiertas"}`;
+        document.getElementById("cajaDetalle").textContent = "Cajas abiertas en todas las tiendas";
+        return;
+    }
     document.getElementById("cajaEstado").textContent = corte ? "Abierta" : "Cerrada";
     document.getElementById("cajaDetalle").textContent = corte
         ? `Desde las ${_hora(corte.abierto_en)} · fondo ${formatoMoneda(corte.fondo_inicial)}`

@@ -1,96 +1,175 @@
-.container {
-    padding: 20px 50px; /*Espacio interno vertical y horizontal*/
+/* ---------- Página ---------- */
+body {
+    background-color: var(--fondo);
+}
+
+.pv {
+    padding: 16px 24px 24px;
+}
+
+.pv-barra {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
 }
 
 .subtitulo {
-    text-align: center; /*Centra "Punto de venta"*/
-    font-size: 24px;
+    font-size: 20px;
     font-weight: 700;
-    margin-bottom: 24px;
 }
 
-/*Contenedor del input y el botón "Agregar"*/
+.estado-caja {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #ECFDF3;
+    color: var(--ok);
+}
+
+.estado-caja::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.estado-caja.cerrada {
+    background: #FEF3F2;
+    color: var(--peligro);
+}
+
+.pv-meta {
+    margin-left: auto;
+    color: var(--texto-2);
+    font-size: 13px;
+}
+
+.pv-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 16px;
+    align-items: start;
+}
+
+.pv-ticket,
+.pv-cobro {
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-card);
+}
+
+kbd {
+    font-family: var(--fuente);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--texto-2);
+    background: #fff;
+    border: 1px solid var(--borde);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 1px 5px;
+}
+
+/* ---------- Búsqueda ---------- */
 .busqueda {
-    display: flex; /*Coloca elementos en línea*/
-    align-items: center; /*Centrado vertical*/
-    gap: 10px; /*Espacio entre el input y botón*/
-    margin-bottom: 20px;
+    display: flex;
+    gap: 10px;
+    padding: 12px;
 }
 
-    /*Label de "Código de producto"*/
-    .busqueda label {
-        font-weight: 600;
-    }
-
-    .busqueda input {
-        width: 250px;
-        padding: 8px 10px;
-        border: 1px solid #D0D5DD;
-        border-radius: var(--radio);
-    }
-
-
-/*Campo de busqueda con lista de sugerencias por nombre*/
 .busqueda-campo {
     position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    padding: 0 12px;
+    border: 2px solid var(--marca);
+    border-radius: var(--radio-card);
 }
 
+.busqueda-campo > i {
+    font-size: 22px;
+    color: var(--marca);
+}
+
+.busqueda-campo input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    font-size: 16px;
+    background: transparent;
+}
+
+.busqueda-campo input:focus {
+    box-shadow: none;
+}
+
+.btn-agregar {
+    padding: 0 18px;
+    background-color: #fff;
+    color: var(--texto);
+    border: 1px solid #D0D5DD;
+    border-radius: var(--radio-card);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-agregar:hover {
+    background-color: var(--fondo-tabla);
+}
+
+/* Sugerencias por nombre */
 .nv-sugerencias {
     position: absolute;
     top: 100%;
-    left: 0;
-    width: 340px;
-    margin-top: 2px;
+    left: -2px;
+    right: -2px;
+    margin-top: 4px;
     background: #fff;
     border: 1px solid var(--borde);
     border-radius: var(--radio);
     box-shadow: 0 4px 12px rgba(0,0,0,.12);
     z-index: 60;
-    max-height: 220px;
+    max-height: 260px;
     overflow-y: auto;
 }
 
-    .nv-sugerencias .sug {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 8px;
-        padding: 7px 10px;
-        cursor: pointer;
-        font-size: .9rem;
-    }
-
-    .nv-sugerencias .sug small {
-        color: var(--texto-2);
-        white-space: nowrap;
-    }
-
-    .nv-sugerencias .sug:hover,
-    .nv-sugerencias .sug.activa {
-        background: var(--marca-suave);
-    }
-
-.btn-agregar {
-    background-color: #fff;
-    color: var(--texto);
-    border: 1px solid #D0D5DD;
-    padding: 8px 14px;
-    font-weight: 600;
+.nv-sugerencias .sug {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
     cursor: pointer;
-    border-radius: var(--radio);
-    transition: background-color 0.15s;
+    font-size: .9rem;
 }
 
-    .btn-agregar:hover {
-        background-color: var(--fondo-tabla);
-    }
+.nv-sugerencias .sug small {
+    color: var(--texto-2);
+    white-space: nowrap;
+}
 
-/*Contenedor de tabla*/
+.nv-sugerencias .sug:hover,
+.nv-sugerencias .sug.activa {
+    background: var(--marca-suave);
+}
+
+/* ---------- Ticket ---------- */
 .tabla-container {
-    border: 1px solid var(--borde);
-    border-radius: var(--radio-card);
-    margin-top: 10px;
-    overflow-x: auto;
+    border-top: 1px solid var(--borde);
+    min-height: 320px;
+    max-height: calc(100vh - 330px);
+    overflow: auto;
 }
 
 .tabla {
@@ -98,143 +177,225 @@
     border-collapse: collapse;
 }
 
-    .tabla tbody tr {
-        cursor: pointer; /*Las filas del ticket son seleccionables*/
-    }
-
-    .tabla tbody tr:hover {
-        background-color: var(--fondo-tabla);
-    }
-
-    .tabla tbody tr.seleccionada {
-        background-color: var(--marca-suave);
-        box-shadow: inset 3px 0 0 var(--marca);
-    }
-
-/*Contenedor para las acciones*/
-.acciones {
-    display: flex;
-    justify-content: space-between; /*Separación entre ambos lados*/
-    align-items: flex-start;
-    margin-top: 20px;
-    flex-wrap: wrap; /*Para que los elementos se muevan a otra línea si no caben*/
+.tabla th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
 }
 
-.acciones-izquierda p {
-    margin-top: 10px;
+.tabla td:nth-child(2) {
+    font-weight: 500;
+}
+
+.tabla td:first-child,
+.tabla td:last-child {
     color: var(--texto-2);
 }
 
-/*Botones*/
-.btn {
-    border: none;
-    color: white;
-    font-weight: 600;
-    padding: 8px 16px;
-    border-radius: var(--radio);
-    margin-right: 8px;
+.tabla tbody tr {
     cursor: pointer;
-    transition: background-color 0.15s;
 }
 
-    .btn.gris {
-        background-color: var(--texto-2);
-    }
+.tabla tbody tr:hover {
+    background-color: var(--fondo-tabla);
+}
 
-    .btn.rojo {
-        background-color: var(--peligro);
-    }
+.tabla tbody tr.seleccionada {
+    background-color: var(--marca-suave);
+    box-shadow: inset 3px 0 0 var(--marca);
+}
 
-    .btn.dorado {
-        background-color: var(--marca);
-    }
+.ticket-vacio {
+    padding: 48px 20px;
+    text-align: center;
+    color: var(--texto-2);
+}
 
-    .btn.verde {
-        background-color: var(--ok);
-    }
-
-    .btn.gris:hover {
-        background-color: #4B5563;
-    }
-
-    .btn.rojo:hover {
-        background-color: var(--peligro-hover);
-    }
-
-    .btn.dorado:hover {
-        background-color: var(--marca-hover);
-    }
-
-    .btn.verde:hover {
-        background-color: var(--ok-hover);
-    }
-
-.acciones-derecha {
+.herramientas {
     display: flex;
-    align-items: center;
-    gap: 20px
-}
-
-/*recuadros de total, Pago con y Cambio*/
-.totales div {
-    background-color: var(--marca);
-    color: white;
-    padding: 6px 12px;
-    border-radius: var(--radio);
-    margin-bottom: 6px;
-    font-variant-numeric: tabular-nums;
-}
-
-/*Boton de cobrar y el monto estan alineados*/
-.boton-cobrar {
-    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
+    padding: 12px;
+    border-top: 1px solid var(--borde);
 }
 
-/*Recuadro del monto final*/
-.monto-final {
-    border: 2px solid var(--texto);
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 12px;
+    background: #fff;
+    color: #374151;
+    border: 1px solid var(--borde);
     border-radius: var(--radio);
-    padding: 2px 8px;
-    font-size: 1.4rem;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn i {
+    font-size: 16px;
+}
+
+.btn:hover {
+    background: var(--fondo-tabla);
+}
+
+.btn.peligro {
+    color: var(--peligro);
+}
+
+.contador {
+    margin-left: auto;
+    color: var(--texto-2);
+}
+
+/* ---------- Cobro ---------- */
+.pv-cobro {
+    position: sticky;
+    top: 16px;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.etiqueta {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--texto-2);
+}
+
+.total {
+    font-size: 44px;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    margin: 4px 0 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--borde);
+    overflow-wrap: anywhere;
 }
 
-/*Responsivo*/
-@media (max-width: 768px) {
-    .container {
-        padding: 10px 20px;
-    }
-
-    .busqueda {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .acciones {
-        flex-direction: column;
-        gap: 20px;
-    }
-
-    .acciones-derecha {
-        flex-direction: column;
-        align-items: flex-start;
-    }
-
-    .monto-final {
-        width: 100%;
-        text-align: center;
-    }
+.campo-pago {
+    display: flex;
+    align-items: center;
+    height: 48px;
+    margin-top: 6px;
+    padding: 0 12px;
+    border: 1px solid #D0D5DD;
+    border-radius: var(--radio-card);
 }
 
-.btn.azul {
-    background-color: #1D4ED8;
+.campo-pago:focus-within {
+    border-color: var(--marca);
+    box-shadow: 0 0 0 3px rgba(154, 107, 18, .15);
 }
 
-.btn.azul:hover {
-    background-color: #1E40AF;
+.campo-pago span {
+    color: var(--texto-2);
+    font-size: 20px;
+    margin-right: 6px;
+}
+
+.campo-pago input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    font-size: 20px;
+    font-weight: 600;
+    text-align: right;
+}
+
+.campo-pago input:focus {
+    box-shadow: none;
+}
+
+.campo-pago input::-webkit-outer-spin-button,
+.campo-pago input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.campo-pago input[type=number] {
+    -moz-appearance: textfield;
+}
+
+.pago-rapido {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.pago-rapido .btn {
+    padding: 0;
+}
+
+.cambio {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 18px 0;
+    padding: 12px 14px;
+    border-radius: var(--radio-card);
+    background: var(--fondo-tabla);
+}
+
+.cambio b {
+    font-size: 24px;
+}
+
+.cambio.ok {
+    background: #ECFDF3;
+}
+
+.cambio.ok .etiqueta,
+.cambio.ok b {
+    color: var(--ok);
+}
+
+.cambio.falta {
+    background: #FEF3F2;
+}
+
+.cambio.falta .etiqueta,
+.cambio.falta b {
+    color: var(--peligro);
+}
+
+.btn-cobrar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 56px;
+    border: none;
+    border-radius: var(--radio-card);
+    background: var(--ok);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-cobrar:hover {
+    background: var(--ok-hover);
+}
+
+.btn-cobrar i {
+    font-size: 22px;
+}
+
+.btn-cobrar kbd {
+    background: rgba(255,255,255,.15);
+    color: #fff;
+    border-color: rgba(255,255,255,.3);
 }
 
 /* Precio marcado como mayoreo en el ticket */
@@ -247,4 +408,52 @@
     content: " M";
     font-size: 0.75em;
     vertical-align: super;
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 900px) {
+    .pv {
+        padding: 12px;
+    }
+
+    .pv-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pv-cobro {
+        position: static;
+    }
+
+    .tabla-container {
+        min-height: 0;
+        max-height: none;
+    }
+
+    kbd,
+    .pv-meta {
+        display: none;
+    }
+
+    .total {
+        font-size: 36px;
+    }
+}
+
+@media (max-width: 600px) {
+    .tabla th:first-child,
+    .tabla td:first-child,
+    .tabla th:last-child,
+    .tabla td:last-child {
+        display: none;
+    }
+
+    .herramientas .btn {
+        flex: 1 1 45%;
+    }
+
+    .contador {
+        width: 100%;
+        margin-left: 0;
+        text-align: center;
+    }
 }

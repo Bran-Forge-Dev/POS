@@ -29,54 +29,75 @@
 
 
 <!--Contenido principal-->
-    <main class="container">
-        <h2 class="subtitulo">Punto de venta</h2>
-        <div class="busqueda">
-            <label for="codigo">Producto:</label>
-            <div class="busqueda-campo">
-                <input type="text" id="codigo" placeholder="Código o nombre del producto" autocomplete="off"/>
-            </div>
-            <button class="btn-agregar" type="button">Agregar</button>
+    <main class="pv">
+        <div class="pv-barra">
+            <h2 class="subtitulo">Punto de venta</h2>
+            <span class="estado-caja" id="estadoCaja" hidden></span>
+            <span class="pv-meta" id="pvMeta"></span>
         </div>
 
-        <section class="tabla-container">
-            <table class="tabla">
-                <thead>
-                    <tr>
-                        <th>Código de Barras</th>
-                        <th>Descripción del Producto</th>
-                        <th class="num">Precio</th>
-                        <th class="num">Cantidad</th>
-                        <th class="num">Importe</th>
-                        <th class="num">Existencia</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <!--Agregar tablas dinámicas-->
-                </tbody>
-            </table>
-        </section>
-
-        <div class="acciones">
-            <div class="acciones-izquierda">
-                <p>0 Productos</p>
-                <button class="btn gris">Cancelar</button>
-                <button class="btn rojo">Eliminar</button>
-                <button class="btn dorado">Cambiar</button>
-                <button class="btn azul">Mayoreo</button>
-            </div>
-
-            <div class="acciones-derecha">
-                <div class="totales">
-                    <div><span id="total">Total:</span></div>
-                    <div><span>Págo con:</span> <br/>$0.00</div>
-                    <div><span>Cambio: </span> <br/>$0.00</div>
+        <div class="pv-grid">
+            <section class="pv-ticket">
+                <div class="busqueda">
+                    <div class="busqueda-campo">
+                        <i class="las la-barcode"></i>
+                        <input type="text" id="codigo" placeholder="Escanea o busca por nombre" autocomplete="off" aria-label="Producto"/>
+                        <kbd>F1</kbd>
+                    </div>
+                    <button class="btn-agregar" type="button">Agregar</button>
                 </div>
-                <div class="boton-cobrar">
-                    <button class="btn verde">Cobrar</button>
-                    <div class="monto-final">$0.00</div>
+
+                <div class="tabla-container">
+                    <table class="tabla">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Producto</th>
+                                <th class="num">Precio</th>
+                                <th class="num">Cant.</th>
+                                <th class="num">Importe</th>
+                                <th class="num">Existencia</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!--Agregar tablas dinámicas-->
+                        </tbody>
+                    </table>
+                    <p class="ticket-vacio" id="ticketVacio">Escanea un código o escribe el nombre de un producto para empezar.</p>
                 </div>
-            </div>
+
+                <div class="herramientas">
+                    <button class="btn" id="btnCambiar" type="button"><i class="las la-sort-numeric-up"></i>Cantidad <kbd>F2</kbd></button>
+                    <button class="btn" id="btnMayoreo" type="button"><i class="las la-tags"></i>Mayoreo <kbd>F4</kbd></button>
+                    <button class="btn" id="btnEliminar" type="button"><i class="las la-trash-alt"></i>Quitar <kbd>Supr</kbd></button>
+                    <button class="btn peligro" id="btnCancelar" type="button"><i class="las la-ban"></i>Cancelar venta</button>
+                    <span class="contador" id="contadorProductos">0 productos</span>
+                </div>
+            </section>
+
+            <aside class="pv-cobro num">
+                <span class="etiqueta">Total a pagar</span>
+                <div class="total" id="total">$0.00</div>
+
+                <label class="etiqueta" for="pagoCliente">Pago con</label>
+                <div class="campo-pago">
+                    <span>$</span>
+                    <input type="number" id="pagoCliente" min="0" step="0.01" placeholder="0.00" inputmode="decimal"/>
+                </div>
+                <div class="pago-rapido">
+                    <button type="button" class="btn" data-pago="exacto">Exacto</button>
+                    <button type="button" class="btn" data-pago="200">$200</button>
+                    <button type="button" class="btn" data-pago="500">$500</button>
+                    <button type="button" class="btn" data-pago="1000">$1,000</button>
+                </div>
+
+                <div class="cambio" id="cambioCaja">
+                    <span class="etiqueta" id="cambioEtiqueta">Cambio</span>
+                    <b id="montoCambio">$0.00</b>
+                </div>
+
+                <button class="btn-cobrar" id="btnCobrar" type="button"><i class="las la-check"></i>Cobrar <kbd>F12</kbd></button>
+            </aside>
         </div>
     </main>
 

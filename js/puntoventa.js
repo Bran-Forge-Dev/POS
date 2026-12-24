@@ -19,12 +19,22 @@ document.addEventListener("DOMContentLoaded", async function () {
     // Aviso temprano: el servidor rechaza ventas si no hay corte abierto
     const { data: cortesAbiertos } = await _supabase
         .from("pos_cortes").select("id").eq("estado", "abierto").limit(1);
-    if (!cortesAbiertos || cortesAbiertos.length === 0) {
+    const cajaAbierta = cortesAbiertos && cortesAbiertos.length > 0;
+    if (!cajaAbierta) {
         toast("La caja está cerrada: abre un corte en Ventas para poder cobrar.", "error");
     }
+    const estadoCaja = document.getElementById("estadoCaja");
+    estadoCaja.textContent = cajaAbierta ? "Caja abierta" : "Caja cerrada";
+    estadoCaja.classList.toggle("cerrada", !cajaAbierta);
+    estadoCaja.hidden = false;
 
     // Perfil en caché para datos del ticket (tienda + cajero)
     const perfil = await getPerfil();
+    if (perfil) {
+        const tienda = perfil.pos_tiendas ? perfil.pos_tiendas.nombre : "";
+        document.getElementById("pvMeta").textContent =
+            [perfil.cuenta, tienda].filter(Boolean).join(" · ");
+    }
 
     // Búsqueda insensible a acentos y mayúsculas:
     // "sabritas" encuentra "Sábritas", "coca" encuentra "Coca Cola"
@@ -35,49 +45,18 @@ document.addEventListener("DOMContentLoaded", async function () {
     const btnAgregar = document.querySelector(".btn-agregar");
     const inputCodigo = document.getElementById("codigo");
     const tbody = document.querySelector(".tabla tbody");
-    const totalSpan = document.getElementById("total");
-    const montoFinalDiv = document.querySelector(".monto-final");
-    const botonCobrar = document.querySelector(".btn.verde");
-    const botonCancelar = document.querySelector(".btn.gris");
-    const botonEliminar = document.querySelector(".btn.rojo");
-    const botonCambiar = document.querySelector(".btn.dorado");
-    const botonMayoreo = document.querySelector(".btn.azul");
-    const productosCountP = document.querySelector(".acciones-izquierda p");
-
-    const pagoContainer = document.querySelector(".totales div:nth-child(2)");
-    const cambioContainer = document.querySelector(".totales div:nth-child(3)");
-
-    // Input de "Pago con"
-    let inputPago = document.querySelector("#pagoCliente");
-    if (!inputPago) {
-        inputPago = document.createElement("input");
-        inputPago.type = "number";
-        inputPago.id = "pagoCliente";
-        inputPago.min = "0";
-        inputPago.placeholder = "0.00";
-        inputPago.style.width = "80px";
-        inputPago.style.textAlign = "right";
-        pagoContainer.innerHTML = "";
-        const lbl = document.createElement("span");
-        lbl.textContent = "Pago con:";
-        pagoContainer.appendChild(lbl);
-        pagoContainer.appendChild(document.createElement("br"));
-        pagoContainer.appendChild(inputPago);
-    }
-
-    // Span fijo para el cambio
-    let cambioMonto = document.querySelector("#montoCambio");
-    if (!cambioMonto) {
-        cambioMonto = document.createElement("span");
-        cambioMonto.id = "montoCambio";
-        cambioMonto.textContent = formatoMoneda(0);
-        cambioContainer.innerHTML = "";
-        const lbl = document.createElement("span");
-        lbl.textContent = "Cambio:";
-        cambioContainer.appendChild(lbl);
-        cambioContainer.appendChild(document.createElement("br"));
-        cambioContainer.appendChild(cambioMonto);
-    }
+    const totalDiv = document.getElementById("total");
+    const ticketVacio = document.getElementById("ticketVacio");
+    const botonCobrar = document.getElementById("btnCobrar");
+    const botonCancelar = document.getElementById("btnCancelar");
+    const botonEliminar = document.getElementById("btnEliminar");
+    const botonCambiar = document.getElementById("btnCambiar");
+    const botonMayoreo = document.getElementById("btnMayoreo");
+    const contadorProductos = document.getElementById("contadorProductos");
+    const inputPago = document.getElementById("pagoCliente");
+    const cambioCaja = document.getElementById("cambioCaja");
+    const cambioEtiqueta = document.getElementById("cambioEtiqueta");
+    const cambioMonto = document.getElementById("montoCambio");
 
     let total = 0;
     let filaSeleccionada = null;
@@ -95,12 +74,25 @@ document.addEventListener("DOMContentLoaded", async function () {
             const importe = leerMoneda(row.cells[4].textContent);
             total += importe;
         });
-        totalSpan.innerHTML = "";
-        const lbl = document.createElement("span");
-        lbl.textContent = "Total:";
-        totalSpan.appendChild(lbl);
-        totalSpan.appendChild(document.createTextNode(" " + formatoMoneda(total)));
-        montoFinalDiv.textContent = formatoMoneda(total);
+        totalDiv.textContent = formatoMoneda(total);
+        ticketVacio.hidden = tbody.rows.length > 0;
+        actualizarCambio();
+    }
+
+    // Cambio en vivo mientras se captura el pago
+    function actualizarCambio() {
+        const pago = parseFloat(inputPago.value);
+        cambioCaja.classList.remove("ok", "falta");
+        if (isNaN(pago) || pago <= 0 || total === 0) {
+            cambioEtiqueta.textContent = "Cambio";
+            cambioMonto.textContent = formatoMoneda(0);
+            return;
+        }
+        const diferencia = pago - total;
+        const falta = diferencia < -0.005;
+        cambioEtiqueta.textContent = falta ? "Faltan" : "Cambio";
+        cambioMonto.textContent = formatoMoneda(Math.abs(diferencia));
+        cambioCaja.classList.add(falta ? "falta" : "ok");
     }
 
     function actualizarContadorProductos() {
@@ -109,23 +101,25 @@ document.addEventListener("DOMContentLoaded", async function () {
             const cantidad = parseInt(tbody.rows[i].cells[3].textContent, 10) || 0;
             totalProductos += cantidad;
         }
-        productosCountP.textContent = `${totalProductos} Producto${totalProductos !== 1 ? "s" : ""}`;
+        contadorProductos.textContent = `${totalProductos} producto${totalProductos !== 1 ? "s" : ""}`;
     }
 
-    function seleccionarFila(fila) {
+    function seleccionarFila(fila, forzar) {
         if (filaSeleccionada) filaSeleccionada.classList.remove("seleccionada");
-        filaSeleccionada = (filaSeleccionada === fila) ? null : fila;
-        if (filaSeleccionada) filaSeleccionada.classList.add("seleccionada");
+        filaSeleccionada = (filaSeleccionada === fila && !forzar) ? null : fila;
+        if (filaSeleccionada) {
+            filaSeleccionada.classList.add("seleccionada");
+            filaSeleccionada.scrollIntoView({ block: "nearest" });
+        }
     }
 
     function limpiarTicket() {
         tbody.innerHTML = "";
         filaSeleccionada = null;
         total = 0;
+        inputPago.value = "";
         recalcularTotalesYUI();
         actualizarContadorProductos();
-        cambioMonto.textContent = formatoMoneda(0);
-        inputPago.value = "";
         inputCodigo.value = "";
         inputCodigo.focus();
     }
@@ -204,6 +198,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 return;
             }
             cantidadCell.textContent = cantidadEnTicket;
+            seleccionarFila(filaExistente, true);
             // respeta el precio aplicado en la fila (venta o mayoreo)
             const precioUnit = leerMoneda(filaExistente.cells[2].textContent);
             importeCell.textContent = formatoMoneda(precioUnit * cantidadEnTicket);
@@ -224,6 +219,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             fila.appendChild(celda(String(producto.cantidad), "num"));
             fila.addEventListener("click", () => seleccionarFila(fila));
             tbody.appendChild(fila);
+            seleccionarFila(fila, true);
         }
 
         // Aviso de stock bajo al quedar en o por debajo del mínimo
@@ -289,7 +285,27 @@ document.addEventListener("DOMContentLoaded", async function () {
     inputCodigo.addEventListener("blur", () => setTimeout(ocultarSugerencias, 150));
 
     // Cancelar: limpia todo el ticket
-    botonCancelar.addEventListener("click", limpiarTicket);
+    botonCancelar.addEventListener("click", async function () {
+        if (tbody.rows.length === 0) return;
+        if (await confirmar("¿Cancelar la venta y vaciar el ticket?")) limpiarTicket();
+    });
+
+    // Pago: cambio en vivo, montos rápidos y Enter para cobrar
+    inputPago.addEventListener("input", actualizarCambio);
+    inputPago.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            botonCobrar.click();
+        }
+    });
+    document.querySelectorAll("[data-pago]").forEach(btn => {
+        btn.addEventListener("click", function () {
+            const valor = btn.dataset.pago;
+            inputPago.value = valor === "exacto" ? total.toFixed(2) : valor;
+            actualizarCambio();
+            inputPago.focus();
+        });
+    });
 
     // Eliminar: quita la fila seleccionada del ticket
     botonEliminar.addEventListener("click", function () {
@@ -297,8 +313,10 @@ document.addEventListener("DOMContentLoaded", async function () {
             toast("Selecciona un producto del ticket primero (clic en la fila).", "error");
             return;
         }
+        const siguiente = filaSeleccionada.nextElementSibling || filaSeleccionada.previousElementSibling;
         filaSeleccionada.remove();
         filaSeleccionada = null;
+        if (siguiente) seleccionarFila(siguiente, true);
         recalcularTotalesYUI();
         actualizarContadorProductos();
     });
@@ -377,7 +395,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         }
 
         const cambioTotal = pagoVal - totalActual;
-        cambioMonto.textContent = formatoMoneda(cambioTotal);
 
         // Registrar la venta en el servidor: valida stock, calcula
         // el total y descuenta inventario en UNA transacción
@@ -398,7 +415,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (error) {
             toast("No se pudo registrar la venta: " + error.message, "error");
-            cambioMonto.textContent = formatoMoneda(0);
             return;
         }
 
@@ -461,6 +477,31 @@ document.addEventListener("DOMContentLoaded", async function () {
                 btnAgregar.click();
             }
         }, 90);
+    });
+
+    // Atajos de teclado: F1 buscar, F2 cantidad, F4 mayoreo,
+    // Supr quitar, F12 cobrar. No aplican con un modal o el ticket abierto.
+    const atajos = {
+        F1: () => { inputCodigo.focus(); inputCodigo.select(); },
+        F2: () => botonCambiar.click(),
+        F4: () => botonMayoreo.click(),
+        F12: () => botonCobrar.click()
+    };
+    document.addEventListener("keydown", function (e) {
+        const ticketAbierto = document.getElementById("nvTicketOverlay");
+        if (document.querySelector(".nv-overlay") || (ticketAbierto && !ticketAbierto.hidden)) return;
+        if (atajos[e.key]) {
+            e.preventDefault();
+            atajos[e.key]();
+            return;
+        }
+        // Supr solo quita la fila si no se está escribiendo en un campo con texto
+        if (e.key === "Delete" && filaSeleccionada) {
+            const campo = document.activeElement;
+            if (campo && campo.tagName === "INPUT" && campo.value) return;
+            e.preventDefault();
+            botonEliminar.click();
+        }
     });
 
     // Inicializar

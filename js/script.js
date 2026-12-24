@@ -6,20 +6,51 @@ document.addEventListener("DOMContentLoaded", async function () {
         return;
     }
 
-    const mensajeError = document.getElementById("mensajeError");
+    const form = document.getElementById("formLogin");
     const usuarioInput = document.getElementById("usuario");
     const passwordInput = document.getElementById("password");
-    const form = document.getElementById("formLogin");
+    const mensajeError = document.getElementById("mensajeError");
+    const btnEntrar = document.getElementById("btnlogin");
+    const btnVer = document.getElementById("verPassword");
+    const avisoMayus = document.getElementById("avisoMayus");
+
+    function mostrarError(texto) {
+        mensajeError.textContent = texto;
+        mensajeError.hidden = false;
+    }
+
+    btnVer.addEventListener("click", function () {
+        const visible = passwordInput.type === "text";
+        passwordInput.type = visible ? "password" : "text";
+        btnVer.firstElementChild.className = visible ? "las la-eye" : "las la-eye-slash";
+        const etiqueta = visible ? "Mostrar contraseña" : "Ocultar contraseña";
+        btnVer.setAttribute("aria-label", etiqueta);
+        btnVer.title = etiqueta;
+        passwordInput.focus();
+    });
+
+    passwordInput.addEventListener("keyup", function (e) {
+        if (e.getModifierState) avisoMayus.hidden = !e.getModifierState("CapsLock");
+    });
+    passwordInput.addEventListener("blur", function () {
+        avisoMayus.hidden = true;
+    });
 
     form.addEventListener("submit", async function (e) {
         e.preventDefault();
 
         const cuenta = usuarioInput.value.trim().toLowerCase();
         const clave = passwordInput.value;
+        mensajeError.hidden = true;
 
-        // Oculta mensaje previo
-        mensajeError.style.display = "none";
-        mensajeError.textContent = "";
+        if (!cuenta || !clave) {
+            mostrarError("Escribe tu usuario y tu contraseña.");
+            (cuenta ? passwordInput : usuarioInput).focus();
+            return;
+        }
+
+        btnEntrar.disabled = true;
+        btnEntrar.textContent = "Entrando…";
 
         const { error } = await _supabase.auth.signInWithPassword({
             email: `${cuenta}@${DOMINIO_USUARIOS}`,
@@ -30,15 +61,18 @@ document.addEventListener("DOMContentLoaded", async function () {
             // El caché puede tener el perfil de otra cuenta previa
             limpiarPerfilCache();
             window.location.href = "html/" + paginaInicio(await getPerfil());
-        } else {
-            console.error("Error de login:", error.message);
-            mensajeError.textContent = "Usuario o contraseña incorrectos. (" + error.message + ")";
-            mensajeError.style.display = "block";
-
-            // Borra los campos y regresa el cursor al usuario
-            usuarioInput.value = "";
-            passwordInput.value = "";
-            usuarioInput.focus();
+            return;
         }
+
+        console.error("Error de login:", error.message);
+        const sinConexion = !navigator.onLine || /fetch|network/i.test(error.message);
+        mostrarError(sinConexion
+            ? "No hay conexión con el servidor. Revisa el internet e inténtalo de nuevo."
+            : "Usuario o contraseña incorrectos.");
+
+        btnEntrar.disabled = false;
+        btnEntrar.textContent = "Entrar";
+        passwordInput.value = "";
+        passwordInput.focus();
     });
 });

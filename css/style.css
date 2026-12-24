@@ -1,135 +1,186 @@
+/* ---------- Inicio de sesión ---------- */
+
 body {
-    height: 100vh;
+    min-height: 100vh;
+    background-color: var(--fondo);
+}
+
+.login {
+    min-height: 100vh;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    position: relative;
-    background: #f0f0f0;
+    padding: 32px 16px;
 }
 
-/* Fondo con imagen difuminada */
-.background {
-    background-image: url("../imagenes/fondo.jpg");
-    background-size: cover;
-    background-position: center;
-    filter: blur(3px) brightness(0.8);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: -1;
-}
-
-/* login */
-.login-container {
-    background: #fff;
-    border-radius: 10px;
-    padding: 40px 35px;
-    width: 340px;
-    border: 1px solid var(--borde);
-    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.15);
-    text-align: left;
-}
-
-    .login-container h2 {
-        font-weight: 700;
-        color: var(--texto);
-        margin-bottom: 8px;
-    }
-
-    .login-container p {
-        color: var(--texto-2);
-        font-size: 14px;
-        margin-bottom: 25px;
-    }
-
-/* Inputs */
-label {
-    display: block;
-    font-weight: 600;
-    color: var(--texto);
-    margin-bottom: 5px;
-}
-
-.input-group {
+.login-marca {
     display: flex;
     align-items: center;
-    border: 1px solid #D0D5DD;
-    border-radius: var(--radio);
-    padding: 8px;
-    margin-bottom: 20px;
-    background-color: #fff;
+    gap: 10px;
+    margin-bottom: 24px;
 }
 
-    .input-group .las la-user {
-        font-size: 16px;
-        margin-right: 8px;
-        color: #000;
-    }
-
-    .input-group input {
-        border: none;
-        outline: none;
-        flex: 1;
-        font-size: 14px;
-        background: transparent;
-    }
-
-/* Botón */
-button {
-    width: 100%;
-    padding: 12px;
+.login-logo {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radio);
     background-color: var(--marca);
-    color: white;
-    font-weight: 600;
-    border: none;
-    border-radius: var(--radio);
-    cursor: pointer;
-    transition: background .15s;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
 }
 
-    button:hover {
-        background-color: var(--marca-hover);
-    }
-
-/* Logo */
-.logo {
-    text-align: center;
-    margin-top: 25px;
-    font-size: 22px;
+.login-nombre {
+    font-size: 24px;
     font-weight: 700;
     color: var(--texto);
 }
 
-/* Invitación a ver el plan de licencia (dentro del login) */
-.promo-licencia {
-    margin-top: 25px;
-    padding-top: 20px;
-    border-top: 1px solid var(--borde);
-    text-align: center;
+.login-tarjeta {
+    width: 100%;
+    max-width: 380px;
+    padding: 32px;
+    background-color: #fff;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-card);
+    box-shadow: 0 1px 3px rgba(16, 24, 40, .06);
 }
 
-    .promo-licencia p {
-        color: var(--texto-2);
-        font-size: 14px;
-        margin-bottom: 12px;
-    }
+.login-tarjeta h1 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
 
-.btn-plan {
-    display: inline-block;
-    padding: 10px 24px;
-    border: 1px solid var(--marca);
+.login-ayuda {
+    color: var(--texto-2);
+    font-size: 14px;
+    line-height: 1.45;
+    margin-bottom: 24px;
+}
+
+.login-tarjeta label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.campo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 12px;
+    margin-bottom: 18px;
+    border: 1px solid #D0D5DD;
     border-radius: var(--radio);
+    background-color: #fff;
+}
+
+.campo:focus-within {
+    border-color: var(--marca);
+    box-shadow: 0 0 0 3px rgba(154, 107, 18, .15);
+}
+
+.campo > .las {
+    font-size: 18px;
+    color: var(--texto-2);
+}
+
+.campo input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: none;
+    font-size: 15px;
+    background: transparent;
+}
+
+.campo input:focus {
+    box-shadow: none;
+}
+
+.campo-ver {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-right: -6px;
+    border: none;
+    border-radius: var(--radio);
+    background: transparent;
+    color: var(--texto-2);
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.campo-ver:hover {
+    color: var(--texto);
+    background-color: var(--fondo);
+}
+
+.login-mayus {
+    margin: -10px 0 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--marca);
+}
+
+.login-entrar {
+    width: 100%;
+    height: 44px;
+    margin-top: 4px;
+    border: none;
+    border-radius: var(--radio);
+    background-color: var(--marca);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .15s;
+}
+
+.login-entrar:hover {
+    background-color: var(--marca-hover);
+}
+
+.login-entrar:disabled {
+    opacity: .7;
+    cursor: wait;
+}
+
+.login-error {
+    padding: 10px 12px;
+    margin-bottom: 18px;
+    border: 1px solid #FDA29B;
+    border-radius: var(--radio);
+    background-color: #FEF3F2;
+    color: var(--peligro);
+    font-size: 14px;
+}
+
+.login-plan {
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--texto-2);
+}
+
+.login-plan a {
     color: var(--marca);
     font-weight: 600;
-    font-size: 14px;
     text-decoration: none;
-    transition: background 0.25s, color 0.25s;
 }
 
-    .btn-plan:hover {
-        background-color: var(--marca);
-        color: #fff;
+.login-plan a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .login-tarjeta {
+        padding: 24px 20px;
     }
-    
+}

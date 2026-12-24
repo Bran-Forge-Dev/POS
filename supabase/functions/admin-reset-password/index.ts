@@ -57,8 +57,8 @@ Deno.serve(async (req) => {
     );
 
     const { data: caller } = await supaAdmin
-        .from("pos_perfiles").select("rol, tienda_id").eq("id", user.id).single();
-    if (!caller) return resp({ error: "Sin perfil POS" }, 403);
+        .from("pos_perfiles").select("rol, tienda_id, activo").eq("id", user.id).single();
+    if (!caller || !caller.activo) return resp({ error: "Sin perfil POS" }, 403);
 
     const { data: target } = await supaAdmin
         .from("pos_perfiles").select("rol, tienda_id").eq("id", perfil_id).single();

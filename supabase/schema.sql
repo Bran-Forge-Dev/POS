@@ -412,7 +412,8 @@ grant execute on function pos_cancelar_venta(bigint) to authenticated;
 
 -- ---------- REPORTES (RPC) ----------
 
--- Top productos por rango de fechas. El cajero ve solo lo suyo.
+-- Top productos por rango de fechas. El cajero ve solo lo suyo,
+-- el admin toda su tienda y el superadmin todas las tiendas.
 create or replace function pos_top_productos(p_desde date, p_hasta date, p_limite int default 20)
 returns table(codigo text, descripcion text, unidades bigint, importe numeric)
 language sql stable security definer
@@ -424,10 +425,13 @@ as $$
            sum(d.precio * d.cantidad) as importe
     from pos_detalle_venta d
     join pos_ventas v on v.folio = d.venta_id
-    where v.tienda_id = pos_mi_tienda()
-      and not v.cancelada
+    where not v.cancelada
       and v.fecha::date between p_desde and p_hasta
-      and (pos_es_admin() or pos_es_superadmin() or v.cajero_id = auth.uid())
+      and (
+            pos_es_superadmin()
+         or (v.tienda_id = pos_mi_tienda()
+             and (pos_es_admin() or v.cajero_id = auth.uid()))
+      )
     group by d.codigo, d.descripcion
     order by unidades desc
     limit p_limite;

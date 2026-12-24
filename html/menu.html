@@ -10,69 +10,82 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="../js/supabase-config.js"></script>
   <script src="../js/auth.js"></script>
+  <script src="../js/formato.js"></script>
   <script src="../js/ui.js"></script>
   <script src="../js/nav.js"></script>
   <script>requerirSesion();</script>
-  <title>NeoVenta - Inicio</title>
+  <title>NeoVenta - Resumen del día</title>
 </head>
 
 <body>
-  <main class="inicio">
-    <h1 class="inicio-saludo" id="saludo">Inicio</h1>
-    <p class="inicio-detalle" id="detalle"></p>
+  <main class="resumen">
+    <div class="resumen-cabeza">
+      <div>
+        <h1>Resumen del día</h1>
+        <p id="fechaHoy"></p>
+      </div>
+      <a href="PuntodeVenta.html" class="btn-vender"><i class="las la-cash-register"></i>Ir a vender</a>
+    </div>
 
-    <a href="PuntodeVenta.html" class="acceso principal">
-      <i class="las la-cash-register"></i>
-      <span>
-        <b>Punto de venta</b>
-        <small>Cobrar productos y emitir ticket</small>
-      </span>
-      <kbd>Vender</kbd>
-    </a>
+    <section class="indicadores">
+      <a href="ventas.html" class="indicador" id="indCaja">
+        <span class="etiqueta">Caja</span>
+        <b id="cajaEstado">—</b>
+        <small id="cajaDetalle"></small>
+      </a>
+      <div class="indicador">
+        <span class="etiqueta">Vendido hoy</span>
+        <b class="num" id="totalHoy">—</b>
+        <small id="ventasHoy"></small>
+      </div>
+      <div class="indicador">
+        <span class="etiqueta">Ticket promedio</span>
+        <b class="num" id="ticketPromedio">—</b>
+        <small id="canceladasHoy"></small>
+      </div>
+      <a href="productos.html" class="indicador" id="indStock">
+        <span class="etiqueta">Por agotarse</span>
+        <b class="num" id="numBajos">—</b>
+        <small>productos en o bajo su mínimo</small>
+      </a>
+    </section>
 
-    <div class="accesos">
-      <a href="ventas.html" class="acceso">
-        <i class="las la-receipt"></i>
-        <span>
-          <b>Ventas y caja</b>
-          <small>Abrir y cerrar corte, ventas del día</small>
-        </span>
-      </a>
-      <a href="ventas.html#reportes" class="acceso">
-        <i class="las la-chart-bar"></i>
-        <span>
-          <b>Reportes</b>
-          <small>Productos más vendidos e historial de cortes</small>
-        </span>
-      </a>
-      <a href="productos.html" class="acceso">
-        <i class="las la-box"></i>
-        <span>
-          <b>Productos</b>
-          <small>Precios, existencias y altas</small>
-        </span>
-      </a>
-      <a href="proveedores.html" class="acceso">
-        <i class="las la-truck"></i>
-        <span>
-          <b>Proveedores</b>
-          <small>Contactos y altas de proveedores</small>
-        </span>
-      </a>
-      <a href="ControlUsuarios.html" class="acceso" id="accesoUsuarios" hidden>
-        <i class="las la-user-friends"></i>
-        <span>
-          <b>Usuarios</b>
-          <small>Cuentas, roles y contraseñas</small>
-        </span>
-      </a>
-      <a href="tiendas.html" class="acceso" id="accesoTiendas" hidden>
-        <i class="las la-store-alt"></i>
-        <span>
-          <b>Tiendas</b>
-          <small>Alta de tiendas y sus administradores</small>
-        </span>
-      </a>
+    <div class="resumen-grid">
+      <section class="tarjeta">
+        <div class="tarjeta-cabeza">
+          <h2>Productos por agotarse</h2>
+          <a href="productos.html">Ver productos</a>
+        </div>
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th class="num">Existencia</th>
+              <th class="num">Mínimo</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyBajos"></tbody>
+        </table>
+        <p class="vacio" id="bajosVacio" hidden>Todo el inventario está por encima de su mínimo.</p>
+      </section>
+
+      <section class="tarjeta">
+        <div class="tarjeta-cabeza">
+          <h2>Últimas ventas</h2>
+          <a href="ventas.html">Ver todas</a>
+        </div>
+        <table class="tabla">
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Hora</th>
+              <th class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyUltimas"></tbody>
+        </table>
+        <p class="vacio" id="ultimasVacio" hidden>Todavía no hay ventas hoy.</p>
+      </section>
     </div>
   </main>
 

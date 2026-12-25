@@ -346,3 +346,11 @@ body {
         padding: 12px 0;
     }
 }
+
+.tabla-cortes th,
+.tabla-cortes td {
+    padding-left: 7px;
+    padding-right: 7px;
+    font-size: 13px;
+    white-space: nowrap;
+}

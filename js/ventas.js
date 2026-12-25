@@ -350,14 +350,20 @@ async function cargarHistorial() {
 
     (cortes || []).forEach(c => {
         const tr = document.createElement("tr");
-        _td(tr, _fmtFecha(c.abierto_en));
+        const hora = iso => new Date(iso).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", hour12: false });
+        const dia = new Date(c.abierto_en).toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit" });
+        const fin = c.estado === "abierto" ? "abierto" : hora(c.cerrado_en);
+        _td(tr, `${dia} · ${hora(c.abierto_en)}–${fin}`);
         _td(tr, _perfiles[c.cajero_id] || "?");
-        _td(tr, c.cerrado_en ? _fmtFecha(c.cerrado_en) : "—");
-        _td(tr, c.estado === "abierto" ? "Abierto" : "Cerrado");
         _td(tr, _fmt(c.fondo_inicial), "num");
         _td(tr, c.num_ventas ?? "—", "num");
-        _td(tr, c.total_ventas != null ? _fmt(c.total_ventas) : "—", "num");
-        _td(tr, c.efectivo_contado != null ? _fmt(c.efectivo_contado) : "—", "num");
+        const monto = v => v != null ? _fmt(v) : "—";
+        _td(tr, monto(c.ventas_efectivo), "num");
+        _td(tr, monto(c.ventas_tarjeta), "num");
+        _td(tr, monto(c.ventas_transferencia), "num");
+        _td(tr, monto(c.total_ventas), "num");
+        _td(tr, monto(c.efectivo_esperado), "num");
+        _td(tr, monto(c.efectivo_contado), "num");
         const tdDif = _td(tr, c.diferencia != null ? _fmt(c.diferencia) : "—", "num");
         if (c.diferencia != null) {
             const dif = Number(c.diferencia);

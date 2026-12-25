@@ -19,8 +19,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     const hoy = new Date();
     const hace30 = new Date();
     hace30.setDate(hoy.getDate() - 30);
-    document.getElementById("repDesde").value = hace30.toISOString().slice(0, 10);
-    document.getElementById("repHasta").value = hoy.toISOString().slice(0, 10);
+    // en-CA da AAAA-MM-DD en hora local (toISOString usa UTC y de noche daba mañana)
+    document.getElementById("repDesde").value = hace30.toLocaleDateString("en-CA");
+    document.getElementById("repHasta").value = hoy.toLocaleDateString("en-CA");
 
     await cargarPanel();
     await cargarReporte();

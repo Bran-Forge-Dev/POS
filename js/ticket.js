@@ -164,11 +164,24 @@ function nvTicket(v, onCerrar) {
         d.append(s1, s2);
         return d;
     };
-    tot.append(
-        linea("TOTAL", v.total, true),
-        linea("Pago", v.pago),
-        linea("Cambio", v.cambio)
-    );
+    tot.append(linea("TOTAL", v.total, true));
+    const desglose = [
+        ["Efectivo", v.pago_efectivo],
+        ["Tarjeta", v.pago_tarjeta],
+        ["Transferencia", v.pago_transferencia]
+    ].filter(([, monto]) => Number(monto) > 0);
+    if (desglose.length) {
+        desglose.forEach(([lbl, monto]) => tot.appendChild(linea(lbl, monto)));
+    } else {
+        tot.appendChild(linea("Pago", v.pago));
+    }
+    if (v.referencia_pago) {
+        const ref = document.createElement("div");
+        ref.style.cssText = TK.totFila;
+        ref.textContent = "Ref. " + v.referencia_pago;
+        tot.appendChild(ref);
+    }
+    tot.appendChild(linea("Cambio", v.cambio));
 
     overlay.hidden = false;
 }

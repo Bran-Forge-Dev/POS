@@ -52,7 +52,7 @@ async function cargarVentas() {
     hoy.setHours(0, 0, 0, 0);
     const { data } = await _supabase
         .from("pos_ventas")
-        .select("folio, fecha, total, cancelada")
+        .select("folio, fecha, total, cancelada, pago_tarjeta, pago_transferencia")
         .gte("fecha", hoy.toISOString())
         .order("folio", { ascending: false });
 
@@ -62,7 +62,15 @@ async function cargarVentas() {
     const canceladas = ventas.length - activas.length;
 
     document.getElementById("totalHoy").textContent = formatoMoneda(total);
-    document.getElementById("ventasHoy").textContent = `${activas.length} ${activas.length === 1 ? "venta" : "ventas"}`;
+    const tarjeta = activas.reduce((s, v) => s + Number(v.pago_tarjeta || 0), 0);
+    const transferencia = activas.reduce((s, v) => s + Number(v.pago_transferencia || 0), 0);
+    const desglose = [`${activas.length} ${activas.length === 1 ? "venta" : "ventas"}`];
+    if (tarjeta > 0 || transferencia > 0) {
+        desglose.push("efectivo " + formatoMoneda(total - tarjeta - transferencia));
+        if (tarjeta > 0) desglose.push("tarjeta " + formatoMoneda(tarjeta));
+        if (transferencia > 0) desglose.push("transf. " + formatoMoneda(transferencia));
+    }
+    document.getElementById("ventasHoy").textContent = desglose.join(" · ");
     document.getElementById("ticketPromedio").textContent = formatoMoneda(activas.length ? total / activas.length : 0);
     document.getElementById("canceladasHoy").textContent = canceladas
         ? `${canceladas} ${canceladas === 1 ? "cancelada" : "canceladas"}`

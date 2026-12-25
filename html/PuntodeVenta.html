@@ -80,7 +80,7 @@
                 <span class="etiqueta">Total a pagar</span>
                 <div class="total" id="total">$0.00</div>
 
-                <label class="etiqueta" for="pagoCliente">Pago con</label>
+                <label class="etiqueta" for="pagoCliente">Efectivo recibido</label>
                 <div class="campo-pago">
                     <span>$</span>
                     <input type="number" id="pagoCliente" min="0" step="0.01" placeholder="0.00" inputmode="decimal"/>
@@ -91,6 +91,24 @@
                     <button type="button" class="btn" data-pago="500">$500</button>
                     <button type="button" class="btn" data-pago="1000">$1,000</button>
                 </div>
+
+                <div class="pago-otros">
+                    <div class="pago-otro">
+                        <button type="button" class="btn" id="btnTarjeta" title="Cobrar lo que falta con tarjeta"><i class="las la-credit-card"></i>Tarjeta <kbd>F8</kbd></button>
+                        <div class="campo-pago chico">
+                            <span>$</span>
+                            <input type="number" id="pagoTarjeta" min="0" step="0.01" placeholder="0.00" inputmode="decimal" aria-label="Monto con tarjeta"/>
+                        </div>
+                    </div>
+                    <div class="pago-otro">
+                        <button type="button" class="btn" id="btnTransferencia" title="Cobrar lo que falta por transferencia"><i class="las la-university"></i>Transferencia <kbd>F9</kbd></button>
+                        <div class="campo-pago chico">
+                            <span>$</span>
+                            <input type="number" id="pagoTransferencia" min="0" step="0.01" placeholder="0.00" inputmode="decimal" aria-label="Monto por transferencia"/>
+                        </div>
+                    </div>
+                </div>
+                <input type="text" id="pagoReferencia" class="pago-referencia" maxlength="60" placeholder="Referencia (opcional): últimos 4 dígitos o folio" hidden/>
 
                 <div class="cambio" id="cambioCaja">
                     <span class="etiqueta" id="cambioEtiqueta">Cambio</span>

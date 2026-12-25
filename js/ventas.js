@@ -4,6 +4,18 @@
 // ============================================================
 
 const _fmt = formatoMoneda;
+
+const _CAMPOS_PAGO = "pago_efectivo, pago_tarjeta, pago_transferencia, referencia_pago";
+
+function _formaPago(v) {
+    const medios = [
+        ["Efectivo", v.pago_efectivo],
+        ["Tarjeta", v.pago_tarjeta],
+        ["Transferencia", v.pago_transferencia]
+    ].filter(([, monto]) => Number(monto) > 0).map(([nombre]) => nombre);
+    if (!medios.length) return "Efectivo";
+    return medios.length > 1 ? "Mixto: " + medios.join(" + ") : medios[0];
+}
 const _fmtFecha = iso => new Date(iso).toLocaleString("es-MX",
     { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
@@ -58,11 +70,17 @@ async function cargarCorte() {
         // Totales en vivo de las ventas de este corte
         const { data: ventas } = await _supabase
             .from("pos_ventas")
-            .select("total")
-            .eq("corte_id", _corteAbierto.id);
-        const num = (ventas || []).length;
-        const total = (ventas || []).reduce((s, v) => s + Number(v.total), 0);
-        const esperado = Number(_corteAbierto.fondo_inicial) + total;
+            .select("total, cambio, pago_efectivo, pago_tarjeta, pago_transferencia")
+            .eq("corte_id", _corteAbierto.id)
+            .eq("cancelada", false);
+        const lista = ventas || [];
+        const suma = f => lista.reduce((s, v) => s + f(v), 0);
+        const num = lista.length;
+        const total = suma(v => Number(v.total));
+        const efectivo = suma(v => Number(v.pago_efectivo) - Number(v.cambio));
+        const tarjeta = suma(v => Number(v.pago_tarjeta));
+        const transferencia = suma(v => Number(v.pago_transferencia));
+        const esperado = Number(_corteAbierto.fondo_inicial) + efectivo;
 
         badge.className = "badge badge-abierto";
         badge.textContent = "Caja abierta";
@@ -70,8 +88,11 @@ async function cargarCorte() {
             _linea("Abierta por", `${_perfiles[_corteAbierto.cajero_id] || "?"} · ${_fmtFecha(_corteAbierto.abierto_en)}`),
             _linea("Fondo inicial", _fmt(_corteAbierto.fondo_inicial)),
             _linea("Ventas", `${num} ticket(s)`),
+            _linea("En efectivo", _fmt(efectivo)),
+            _linea("Con tarjeta", _fmt(tarjeta)),
+            _linea("Transferencias", _fmt(transferencia)),
             _linea("Total vendido", _fmt(total)),
-            _linea("Efectivo esperado", _fmt(esperado), true)
+            _linea("Efectivo esperado en caja", _fmt(esperado), true)
         );
         btnAbrir.style.display = "none";
         btnCerrar.style.display = "";
@@ -134,6 +155,9 @@ async function cerrarCorte() {
     const etiqueta = dif < 0 ? " (FALTANTE)" : dif > 0 ? " (sobrante)" : " (cuadro exacto)";
     await alerta(
         `Ventas: ${c.num_ventas}\n` +
+        `En efectivo: ${_fmt(c.ventas_efectivo)}\n` +
+        `Con tarjeta: ${_fmt(c.ventas_tarjeta)} (compáralo con tu terminal)\n` +
+        `Transferencias: ${_fmt(c.ventas_transferencia)}\n` +
         `Total vendido: ${_fmt(c.total_ventas)}\n` +
         `Fondo inicial: ${_fmt(c.fondo_inicial)}\n` +
         `Efectivo esperado: ${_fmt(c.efectivo_esperado)}\n` +
@@ -151,7 +175,7 @@ async function cargarVentasHoy() {
     hoy.setHours(0, 0, 0, 0);
     const { data: ventas } = await _supabase
         .from("pos_ventas")
-        .select("folio, cajero_id, fecha, total, pago, cambio, cancelada, cancelada_en, cancelada_por, cancelada_motivo")
+        .select(`folio, cajero_id, fecha, total, pago, cambio, ${_CAMPOS_PAGO}, cancelada, cancelada_en, cancelada_por, cancelada_motivo`)
         .gte("fecha", hoy.toISOString())
         .order("folio", { ascending: false });
 
@@ -165,6 +189,8 @@ async function cargarVentasHoy() {
         _td(tr, _fmtFecha(v.fecha));
         _td(tr, _perfiles[v.cajero_id] || "?");
         _td(tr, _fmt(v.total), "num");
+        const tdForma = _td(tr, _formaPago(v));
+        if (v.referencia_pago) tdForma.title = "Ref. " + v.referencia_pago;
         _td(tr, _fmt(v.pago), "num");
         _td(tr, _fmt(v.cambio), "num");
         const tdEstado = _td(tr, v.cancelada ? "Cancelada" : "Activa");
@@ -256,6 +282,10 @@ async function reimprimirTicket(venta) {
         total: venta.total,
         pago: venta.pago,
         cambio: venta.cambio,
+        pago_efectivo: venta.pago_efectivo,
+        pago_tarjeta: venta.pago_tarjeta,
+        pago_transferencia: venta.pago_transferencia,
+        referencia_pago: venta.referencia_pago,
         cancelada: venta.cancelada
     });
 }

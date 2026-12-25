@@ -54,6 +54,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     const botonMayoreo = document.getElementById("btnMayoreo");
     const contadorProductos = document.getElementById("contadorProductos");
     const inputPago = document.getElementById("pagoCliente");
+    const inputTarjeta = document.getElementById("pagoTarjeta");
+    const inputTransferencia = document.getElementById("pagoTransferencia");
+    const inputReferencia = document.getElementById("pagoReferencia");
     const cambioCaja = document.getElementById("cambioCaja");
     const cambioEtiqueta = document.getElementById("cambioEtiqueta");
     const cambioMonto = document.getElementById("montoCambio");
@@ -79,20 +82,52 @@ document.addEventListener("DOMContentLoaded", async function () {
         actualizarCambio();
     }
 
-    // Cambio en vivo mientras se captura el pago
+    function montoCampo(input) {
+        const n = parseFloat(input.value);
+        return isNaN(n) ? 0 : n;
+    }
+
+    function leerPagos() {
+        const efectivo = montoCampo(inputPago);
+        const tarjeta = montoCampo(inputTarjeta);
+        const transferencia = montoCampo(inputTransferencia);
+        return { efectivo, tarjeta, transferencia, pagado: efectivo + tarjeta + transferencia };
+    }
+
+    // Cambio en vivo mientras se captura el pago (solo el efectivo da cambio)
     function actualizarCambio() {
-        const pago = parseFloat(inputPago.value);
+        const p = leerPagos();
+        inputReferencia.hidden = p.tarjeta <= 0 && p.transferencia <= 0;
         cambioCaja.classList.remove("ok", "falta");
-        if (isNaN(pago) || pago <= 0 || total === 0) {
+        if (p.pagado <= 0 || total === 0) {
             cambioEtiqueta.textContent = "Cambio";
             cambioMonto.textContent = formatoMoneda(0);
             return;
         }
-        const diferencia = pago - total;
+        const excedente = p.tarjeta + p.transferencia - total;
+        if (excedente > 0.005) {
+            cambioEtiqueta.textContent = "Excede el total";
+            cambioMonto.textContent = formatoMoneda(excedente);
+            cambioCaja.classList.add("falta");
+            return;
+        }
+        const diferencia = p.pagado - total;
         const falta = diferencia < -0.005;
         cambioEtiqueta.textContent = falta ? "Faltan" : "Cambio";
         cambioMonto.textContent = formatoMoneda(Math.abs(diferencia));
         cambioCaja.classList.add(falta ? "falta" : "ok");
+    }
+
+    // Tarjeta / Transferencia: cobra con ese medio lo que falte
+    function cobrarRestoCon(input, otro) {
+        if (total === 0) return;
+        const otroMonto = montoCampo(otro);
+        if (montoCampo(inputPago) >= total - otroMonto - 0.005) inputPago.value = "";
+        const resto = total - otroMonto - montoCampo(inputPago);
+        input.value = resto > 0 ? resto.toFixed(2) : "";
+        actualizarCambio();
+        input.focus();
+        input.select();
     }
 
     function actualizarContadorProductos() {
@@ -118,6 +153,9 @@ document.addEventListener("DOMContentLoaded", async function () {
         filaSeleccionada = null;
         total = 0;
         inputPago.value = "";
+        inputTarjeta.value = "";
+        inputTransferencia.value = "";
+        inputReferencia.value = "";
         recalcularTotalesYUI();
         actualizarContadorProductos();
         inputCodigo.value = "";
@@ -291,17 +329,22 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 
     // Pago: cambio en vivo, montos rápidos y Enter para cobrar
-    inputPago.addEventListener("input", actualizarCambio);
-    inputPago.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") {
-            e.preventDefault();
-            botonCobrar.click();
-        }
+    [inputPago, inputTarjeta, inputTransferencia, inputReferencia].forEach(input => {
+        input.addEventListener("input", actualizarCambio);
+        input.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                botonCobrar.click();
+            }
+        });
     });
+    document.getElementById("btnTarjeta").addEventListener("click", () => cobrarRestoCon(inputTarjeta, inputTransferencia));
+    document.getElementById("btnTransferencia").addEventListener("click", () => cobrarRestoCon(inputTransferencia, inputTarjeta));
     document.querySelectorAll("[data-pago]").forEach(btn => {
         btn.addEventListener("click", function () {
             const valor = btn.dataset.pago;
-            inputPago.value = valor === "exacto" ? total.toFixed(2) : valor;
+            const otros = montoCampo(inputTarjeta) + montoCampo(inputTransferencia);
+            inputPago.value = valor === "exacto" ? Math.max(total - otros, 0).toFixed(2) : valor;
             actualizarCambio();
             inputPago.focus();
         });
@@ -379,22 +422,31 @@ document.addEventListener("DOMContentLoaded", async function () {
         recalcularTotalesYUI();
 
         const totalActual = total || 0;
-        const pagoVal = parseFloat(inputPago.value);
+        const pagos = leerPagos();
 
         if (totalActual === 0) {
             toast("No hay productos para cobrar.", "error");
             return;
         }
-        if (isNaN(pagoVal) || pagoVal <= 0) {
-            toast("Ingrese un monto válido en 'Pago con'.", "error");
+        if (pagos.efectivo < 0 || pagos.tarjeta < 0 || pagos.transferencia < 0) {
+            toast("Los montos de pago no pueden ser negativos.", "error");
             return;
         }
-        if (pagoVal < totalActual) {
-            toast(`El pago es insuficiente. Faltan ${formatoMoneda(totalActual - pagoVal)}.`, "error");
+        if (pagos.pagado <= 0) {
+            toast("Ingrese el efectivo recibido o el monto con tarjeta o transferencia.", "error");
+            return;
+        }
+        if (pagos.tarjeta + pagos.transferencia > totalActual + 0.005) {
+            toast("Tarjeta y transferencia no pueden pasar del total; el cambio solo se da en efectivo.", "error");
+            return;
+        }
+        if (pagos.pagado < totalActual - 0.005) {
+            toast(`El pago es insuficiente. Faltan ${formatoMoneda(totalActual - pagos.pagado)}.`, "error");
             return;
         }
 
-        const cambioTotal = pagoVal - totalActual;
+        const cambioTotal = Math.max(pagos.pagado - totalActual, 0);
+        const referencia = inputReferencia.hidden ? "" : inputReferencia.value.trim();
 
         // Registrar la venta en el servidor: valida stock, calcula
         // el total y descuenta inventario en UNA transacción
@@ -410,7 +462,10 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         const { data: folio, error } = await _supabase.rpc("pos_registrar_venta", {
             p_items: items,
-            p_pago: pagoVal
+            p_pago: pagos.efectivo,
+            p_tarjeta: pagos.tarjeta,
+            p_transferencia: pagos.transferencia,
+            p_referencia: referencia || null
         });
 
         if (error) {
@@ -430,8 +485,12 @@ document.addEventListener("DOMContentLoaded", async function () {
             cajero: perfil ? perfil.cuenta : "",
             items: ticketItems,
             total: totalActual,
-            pago: pagoVal,
-            cambio: cambioTotal
+            pago: pagos.pagado,
+            cambio: cambioTotal,
+            pago_efectivo: pagos.efectivo,
+            pago_tarjeta: pagos.tarjeta,
+            pago_transferencia: pagos.transferencia,
+            referencia_pago: referencia
         }, limpiarTicket);
 
         // Reflejar el nuevo stock en el catálogo local
@@ -479,12 +538,14 @@ document.addEventListener("DOMContentLoaded", async function () {
         }, 90);
     });
 
-    // Atajos de teclado: F1 buscar, F2 cantidad, F4 mayoreo,
-    // Supr quitar, F12 cobrar. No aplican con un modal o el ticket abierto.
+    // Atajos de teclado: F1 buscar, F2 cantidad, F4 mayoreo, F8 tarjeta,
+    // F9 transferencia, Supr quitar, F12 cobrar. No aplican con un modal o el ticket abierto.
     const atajos = {
         F1: () => { inputCodigo.focus(); inputCodigo.select(); },
         F2: () => botonCambiar.click(),
         F4: () => botonMayoreo.click(),
+        F8: () => cobrarRestoCon(inputTarjeta, inputTransferencia),
+        F9: () => cobrarRestoCon(inputTransferencia, inputTarjeta),
         F12: () => botonCobrar.click()
     };
     document.addEventListener("keydown", function (e) {

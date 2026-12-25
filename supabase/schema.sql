@@ -77,7 +77,10 @@ create table if not exists pos_cortes (
     fondo_inicial numeric(10,2) not null default 0 check (fondo_inicial >= 0),
     total_ventas numeric(12,2),
     num_ventas integer,
-    efectivo_esperado numeric(12,2),   -- fondo + ventas
+    ventas_efectivo numeric(12,2),     -- efectivo neto (recibido - cambio)
+    ventas_tarjeta numeric(12,2),
+    ventas_transferencia numeric(12,2),
+    efectivo_esperado numeric(12,2),   -- fondo + ventas en efectivo
     efectivo_contado numeric(12,2),    -- lo contado físicamente
     diferencia numeric(12,2),          -- contado - esperado (- faltante / + sobrante)
     estado text not null default 'abierto' check (estado in ('abierto', 'cerrado'))
@@ -99,6 +102,11 @@ create table if not exists pos_ventas (
     total numeric(12,2) not null check (total >= 0),
     pago numeric(12,2) not null check (pago >= 0),
     cambio numeric(12,2) not null check (cambio >= 0),
+    -- desglose del pago (pago = suma de los tres; el cambio sale del efectivo)
+    pago_efectivo numeric(12,2) not null default 0 check (pago_efectivo >= 0),
+    pago_tarjeta numeric(12,2) not null default 0 check (pago_tarjeta >= 0),
+    pago_transferencia numeric(12,2) not null default 0 check (pago_transferencia >= 0),
+    referencia_pago text,
     -- cancelación: la venta no se borra, queda el audit trail
     cancelada boolean not null default false,
     cancelada_en timestamptz,
@@ -221,6 +229,9 @@ declare
     v_corte pos_cortes;
     v_total numeric;
     v_num int;
+    v_efectivo numeric;
+    v_tarjeta numeric;
+    v_transferencia numeric;
 begin
     v_tienda := pos_mi_tienda();  -- null si no tiene perfil o está desactivado
     if v_tienda is null then
@@ -236,8 +247,11 @@ begin
         raise exception 'No hay corte abierto en esta tienda';
     end if;
 
-    select coalesce(sum(total), 0), count(*)
-    into v_total, v_num
+    select coalesce(sum(total), 0), count(*),
+           coalesce(sum(pago_efectivo - cambio), 0),
+           coalesce(sum(pago_tarjeta), 0),
+           coalesce(sum(pago_transferencia), 0)
+    into v_total, v_num, v_efectivo, v_tarjeta, v_transferencia
     from pos_ventas
     where corte_id = v_corte.id
       and tienda_id = v_tienda
@@ -248,9 +262,12 @@ begin
         cerrado_en        = now(),
         total_ventas      = v_total,
         num_ventas        = v_num,
-        efectivo_esperado = fondo_inicial + v_total,
+        ventas_efectivo   = v_efectivo,
+        ventas_tarjeta    = v_tarjeta,
+        ventas_transferencia = v_transferencia,
+        efectivo_esperado = fondo_inicial + v_efectivo,
         efectivo_contado  = p_contado,
-        diferencia        = p_contado - (fondo_inicial + v_total)
+        diferencia        = p_contado - (fondo_inicial + v_efectivo)
     where id = v_corte.id
     returning * into v_corte;
 
@@ -264,7 +281,15 @@ $$;
 -- transacción, limitada a la tienda del cajero. El cajero no
 -- tiene permiso directo de UPDATE en productos, así que esta
 -- función corre como definer.
-create or replace function pos_registrar_venta(p_items jsonb, p_pago numeric)
+drop function if exists pos_registrar_venta(jsonb, numeric);
+-- p_pago = efectivo recibido; tarjeta y transferencia no dan cambio
+create or replace function pos_registrar_venta(
+    p_items jsonb,
+    p_pago numeric,
+    p_tarjeta numeric default 0,
+    p_transferencia numeric default 0,
+    p_referencia text default null
+)
 returns bigint
 language plpgsql security definer
 set search_path = public
@@ -277,6 +302,10 @@ declare
     v_total numeric := 0;
     item jsonb;
     prod record;
+    v_efectivo numeric;
+    v_tarjeta numeric;
+    v_transferencia numeric;
+    v_pagado numeric;
 begin
     v_tienda := pos_mi_tienda();  -- null si no tiene perfil o está desactivado
     if v_tienda is null then
@@ -316,12 +345,25 @@ begin
         v_total := v_total + v_precio * (item->>'cantidad')::int;
     end loop;
 
-    if p_pago < v_total then
-        raise exception 'Pago insuficiente: faltan %', (v_total - p_pago);
+    v_efectivo := coalesce(p_pago, 0);
+    v_tarjeta := coalesce(p_tarjeta, 0);
+    v_transferencia := coalesce(p_transferencia, 0);
+    if v_efectivo < 0 or v_tarjeta < 0 or v_transferencia < 0 then
+        raise exception 'Los montos de pago no pueden ser negativos';
+    end if;
+    if v_tarjeta + v_transferencia > v_total then
+        raise exception 'Tarjeta y transferencia no pueden pasar del total';
+    end if;
+    v_pagado := v_efectivo + v_tarjeta + v_transferencia;
+    if v_pagado < v_total then
+        raise exception 'Pago insuficiente: faltan %', (v_total - v_pagado);
     end if;
 
-    insert into pos_ventas (cajero_id, tienda_id, corte_id, total, pago, cambio)
-    values (auth.uid(), v_tienda, v_corte, v_total, p_pago, p_pago - v_total)
+    insert into pos_ventas (cajero_id, tienda_id, corte_id, total, pago, cambio,
+                            pago_efectivo, pago_tarjeta, pago_transferencia, referencia_pago)
+    values (auth.uid(), v_tienda, v_corte, v_total, v_pagado, v_pagado - v_total,
+            v_efectivo, v_tarjeta, v_transferencia,
+            nullif(left(btrim(coalesce(p_referencia, '')), 60), ''))
     returning folio into v_folio;
 
     for item in select * from jsonb_array_elements(p_items) loop
@@ -408,8 +450,8 @@ begin
 end;
 $$;
 
-revoke all on function pos_registrar_venta(jsonb, numeric) from public;
-grant execute on function pos_registrar_venta(jsonb, numeric) to authenticated;
+revoke all on function pos_registrar_venta(jsonb, numeric, numeric, numeric, text) from public;
+grant execute on function pos_registrar_venta(jsonb, numeric, numeric, numeric, text) to authenticated;
 revoke all on function pos_abrir_corte(numeric) from public;
 revoke all on function pos_cerrar_corte(numeric) from public;
 grant execute on function pos_abrir_corte(numeric) to authenticated;

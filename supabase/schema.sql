@@ -421,6 +421,7 @@ grant execute on function pos_cancelar_venta(bigint, text) to authenticated;
 
 -- Top productos por rango de fechas. El cajero ve solo lo suyo,
 -- el admin toda su tienda y el superadmin todas las tiendas.
+-- Las fechas se toman en hora del centro de México (la base guarda UTC).
 create or replace function pos_top_productos(p_desde date, p_hasta date, p_limite int default 20)
 returns table(codigo text, descripcion text, unidades bigint, importe numeric)
 language sql stable security definer
@@ -433,7 +434,7 @@ as $$
     from pos_detalle_venta d
     join pos_ventas v on v.folio = d.venta_id
     where not v.cancelada
-      and v.fecha::date between p_desde and p_hasta
+      and (v.fecha at time zone 'America/Mexico_City')::date between p_desde and p_hasta
       and (
             pos_es_superadmin()
          or (v.tienda_id = pos_mi_tienda()

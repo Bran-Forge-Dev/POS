@@ -14,7 +14,7 @@ function celdaIcono(clase, onClick) {
     td.className = "col-icono";
     const icono = document.createElement("i");
     icono.className = `las ${clase}`;
-    icono.addEventListener("click", onClick);
+    td.addEventListener("click", onClick);
     td.appendChild(icono);
     return td;
 }

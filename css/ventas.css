@@ -250,6 +250,16 @@ body {
     text-decoration: none;
 }
 
+.cancel-detalle {
+    display: block;
+    max-width: 260px;
+    margin-top: 2px;
+    color: var(--texto-2);
+    font-size: 12px;
+    font-weight: 400;
+    white-space: normal;
+}
+
 .icono-ticket {
     color: var(--texto-2);
     font-size: 1.15rem;

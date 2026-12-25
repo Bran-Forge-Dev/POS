@@ -150,7 +150,7 @@ async function cargarVentasHoy() {
     hoy.setHours(0, 0, 0, 0);
     const { data: ventas } = await _supabase
         .from("pos_ventas")
-        .select("folio, cajero_id, fecha, total, pago, cambio, cancelada")
+        .select("folio, cajero_id, fecha, total, pago, cambio, cancelada, cancelada_en, cancelada_por, cancelada_motivo")
         .gte("fecha", hoy.toISOString())
         .order("folio", { ascending: false });
 
@@ -178,6 +178,18 @@ async function cargarVentasHoy() {
         if (v.cancelada) {
             tr.classList.add("venta-cancelada");
             tdEstado.classList.add("estado-cancelada");
+            const quien = _perfiles[v.cancelada_por] || "?";
+            const cuando = v.cancelada_en ? " · " + _fmtFecha(v.cancelada_en) : "";
+            const detalle = document.createElement("small");
+            detalle.className = "cancel-detalle";
+            detalle.textContent = `por ${quien}${cuando}`;
+            tdEstado.appendChild(detalle);
+            if (v.cancelada_motivo) {
+                const motivo = document.createElement("small");
+                motivo.className = "cancel-detalle";
+                motivo.textContent = `Motivo: ${v.cancelada_motivo}`;
+                tdEstado.appendChild(motivo);
+            }
         } else {
             // El servidor valida el permiso real (admin o cajero con corte abierto)
             const icono = document.createElement("i");
@@ -199,9 +211,15 @@ async function cargarVentasHoy() {
 
 // Cancelar venta: el servidor valida permisos y regresa el stock
 async function cancelarVenta(folio) {
-    if (!await confirmar(`¿Cancelar la venta #${folio}? El stock regresará al inventario.`)) return;
+    let motivo = "";
+    while (motivo.length < 3) {
+        const r = await preguntar(`Motivo para cancelar la venta #${folio} (el stock regresará al inventario)`, motivo);
+        if (r === null) return;
+        motivo = r.trim();
+        if (motivo.length < 3) toast("Escribe el motivo de la cancelación.", "error");
+    }
 
-    const { error } = await _supabase.rpc("pos_cancelar_venta", { p_folio: folio });
+    const { error } = await _supabase.rpc("pos_cancelar_venta", { p_folio: folio, p_motivo: motivo });
     if (error) {
         toast("No se pudo cancelar: " + error.message, "error");
         return;

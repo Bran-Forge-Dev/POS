@@ -76,6 +76,42 @@
         });
     }
 
+    // Aviso de licencia: por vencer (solo admin), en gracia y vencida (todos)
+    function avisoLicencia(lic, rol) {
+        if (!lic || !lic.hasta) return null;
+        const vence = fechaLicencia(lic.hasta);
+        let texto;
+        if (lic.estado === "por_vencer" && rol === "admin") {
+            texto = lic.dias === 0
+                ? "Tu licencia vence hoy."
+                : `Tu licencia vence el ${vence} (${lic.dias === 1 ? "mañana" : "en " + lic.dias + " días"}).`;
+        } else if (lic.estado === "gracia") {
+            const [a, m, d] = lic.hasta.split("-").map(Number);
+            const limite = new Date(a, m - 1, d + 3).toLocaleDateString("es-MX",
+                { day: "2-digit", month: "2-digit", year: "numeric" });
+            texto = `Tu licencia venció el ${vence}. Puedes seguir vendiendo hasta el ${limite}; después no se podrá vender ni abrir caja.`;
+        } else if (lic.estado === "vencida") {
+            texto = `La licencia venció el ${vence}. No se puede vender ni abrir caja hasta renovarla.`;
+        } else {
+            return null;
+        }
+
+        const aviso = document.createElement("div");
+        aviso.className = "aviso-licencia" + (lic.estado === "por_vencer" ? "" : " grave");
+        aviso.setAttribute("role", "status");
+        const span = document.createElement("span");
+        span.textContent = texto;
+        aviso.appendChild(span);
+        if (typeof SOPORTE_CORREO !== "undefined" && SOPORTE_CORREO) {
+            const a = document.createElement("a");
+            a.href = "mailto:" + SOPORTE_CORREO + "?subject="
+                + encodeURIComponent("Renovar licencia NeoVenta");
+            a.textContent = "Renovar con soporte";
+            aviso.appendChild(a);
+        }
+        return aviso;
+    }
+
     async function cambiarClave() {
         const valores = await preguntarCampos("Cambiar contraseña", [
             { label: "Nueva contraseña", tipo: "password" },
@@ -139,5 +175,10 @@
         nav.querySelectorAll("li[data-roles]").forEach(li => {
             li.hidden = !li.dataset.roles.split(",").includes(perfil.rol);
         });
+
+        if (perfil.tienda_id) {
+            const aviso = avisoLicencia(await getLicencia(), perfil.rol);
+            if (aviso) nav.after(aviso);
+        }
     });
 })();

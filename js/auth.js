@@ -64,6 +64,24 @@ function paginaInicio(perfil) {
     return perfil && perfil.rol === "cajero" ? "PuntodeVenta.html" : "menu.html";
 }
 
+// Licencia de la tienda del usuario: { plan, hasta, dias, estado }.
+// null para superadmin. Se consulta una vez por página (no se cachea
+// en sessionStorage para que el vencimiento se note el mismo día).
+let _licenciaPromesa = null;
+function getLicencia() {
+    if (!_licenciaPromesa) {
+        _licenciaPromesa = _supabase.rpc("pos_mi_licencia")
+            .then(({ data, error }) => (error ? null : data));
+    }
+    return _licenciaPromesa;
+}
+
+// "2027-01-15" -> "15/01/2027" (fecha sin hora, no pasa por UTC)
+function fechaLicencia(iso) {
+    const [a, m, d] = iso.split("-");
+    return `${d}/${m}/${a}`;
+}
+
 // Limpia el perfil cacheado (al cerrar sesión o al entrar con
 // otra cuenta: el caché de la anterior no debe seguir sirviendo)
 function limpiarPerfilCache() {

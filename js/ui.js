@@ -26,12 +26,12 @@
         .nv-modal h3 { margin: 0 0 12px; color: var(--texto, #111827); font-size: 1.1rem; }
         .nv-modal .nv-msg { margin: 0 0 18px; color: #374151; font-size: .95rem; white-space: pre-line; }
         .nv-modal label { display: block; font-size: .8rem; color: var(--texto-2, #6B7280); margin: 10px 0 4px; }
-        .nv-modal input {
+        .nv-modal input, .nv-modal select {
             width: 100%; box-sizing: border-box; padding: 9px 10px;
             border: 1px solid #D0D5DD; border-radius: var(--radio, 6px); font-size: .95rem;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Inter', sans-serif; background: #fff;
         }
-        .nv-modal input:focus { outline: none; border-color: var(--marca, #9A6B12); }
+        .nv-modal input:focus, .nv-modal select:focus { outline: none; border-color: var(--marca, #9A6B12); }
         .nv-botones { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
         .nv-btn {
             border: none; border-radius: var(--radio, 6px); padding: 9px 20px;
@@ -106,9 +106,15 @@ function _nvModal({ titulo, mensaje, campos = [], textoAceptar = "Aceptar", canc
         const inputs = campos.map(c => {
             const lbl = document.createElement("label");
             lbl.textContent = c.label;
-            const inp = document.createElement("input");
-            inp.type = c.tipo || "text";
-            inp.value = c.valor != null ? c.valor : "";
+            let inp;
+            if (c.opciones) {
+                inp = document.createElement("select");
+                c.opciones.forEach(([valor, texto]) => inp.add(new Option(texto, valor)));
+            } else {
+                inp = document.createElement("input");
+                inp.type = c.tipo || "text";
+            }
+            if (c.valor != null) inp.value = c.valor;
             modal.append(lbl, inp);
             return inp;
         });
@@ -156,7 +162,7 @@ function _nvModal({ titulo, mensaje, campos = [], textoAceptar = "Aceptar", canc
         overlay.appendChild(modal);
         document.body.appendChild(overlay);
         (inputs[0] || btnOk).focus();
-        if (inputs[0]) inputs[0].select();
+        if (inputs[0] && inputs[0].select) inputs[0].select();
     });
 }
 

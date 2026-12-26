@@ -20,13 +20,22 @@ document.addEventListener("DOMContentLoaded", async function () {
     const { data: cortesAbiertos } = await _supabase
         .from("pos_cortes").select("id").eq("estado", "abierto").limit(1);
     const cajaAbierta = cortesAbiertos && cortesAbiertos.length > 0;
-    if (!cajaAbierta) {
+    // Licencia vencida: el servidor rechaza la venta; se avisa desde el inicio
+    const licencia = await getLicencia();
+    const licenciaVencida = licencia && licencia.estado === "vencida";
+    if (licenciaVencida) {
+        toast("La licencia de la tienda venció: no se puede cobrar hasta renovarla.", "error");
+    } else if (!cajaAbierta) {
         toast("La caja está cerrada: abre un corte en Ventas para poder cobrar.", "error");
     }
     const estadoCaja = document.getElementById("estadoCaja");
     estadoCaja.textContent = cajaAbierta ? "Caja abierta" : "Caja cerrada";
     estadoCaja.classList.toggle("cerrada", !cajaAbierta);
     estadoCaja.hidden = false;
+    if (licenciaVencida) {
+        estadoCaja.textContent = "Licencia vencida";
+        estadoCaja.classList.add("cerrada");
+    }
 
     // Perfil en caché para datos del ticket (tienda + cajero)
     const perfil = await getPerfil();

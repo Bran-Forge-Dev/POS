@@ -463,3 +463,36 @@ body.con-lateral > .encabezado {
         display: none;
     }
 }
+
+/* ---------- Aviso de licencia (js/nav.js) ---------- */
+
+.aviso-licencia {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 14px;
+    padding: 10px 20px;
+    background: #FFFAEB;
+    border-bottom: 1px solid #FEDF89;
+    color: #93370D;
+    font-size: 14px;
+    text-align: center;
+}
+
+.aviso-licencia.grave {
+    background: #FEF3F2;
+    border-bottom-color: #FECDCA;
+    color: var(--peligro);
+}
+
+.aviso-licencia a {
+    color: inherit;
+    font-weight: 600;
+}
+
+@media print {
+    .aviso-licencia {
+        display: none;
+    }
+}

@@ -125,9 +125,9 @@ function nvTicket(v, onCerrar) {
     const overlay = _nvTicketDOM();
 
     document.getElementById("nvTkTienda").textContent = v.tienda || "NeoVenta";
-    const fecha = v.fecha ? new Date(v.fecha) : new Date();
-    document.getElementById("nvTkFolio").textContent = String(v.folio).padStart(6, "0");
-    document.getElementById("nvTkFecha").textContent = fecha.toLocaleString("es-MX");
+        document.getElementById("nvTkFolio").textContent = String(v.folio).padStart(6, "0");
+    document.getElementById("nvTkFecha").textContent = fechaHora(v.fecha,
+        { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", second: "2-digit" });
     document.getElementById("nvTkCajero").textContent = v.cajero || "";
     // Comprobante de devolución: mismo folio de la venta original
     const dev = v.devolucion;
@@ -187,7 +187,7 @@ function nvTicket(v, onCerrar) {
     };
     if (dev) {
         tot.append(linea("TOTAL DEVUELTO", v.total, true), texto("Reembolso: " + dev.forma));
-        if (dev.fechaVenta) tot.appendChild(texto("Venta del " + new Date(dev.fechaVenta).toLocaleDateString("es-MX")));
+        if (dev.fechaVenta) tot.appendChild(texto("Venta del " + fechaHora(dev.fechaVenta, { day: "2-digit", month: "2-digit", year: "numeric" })));
         if (dev.motivo) tot.appendChild(texto("Motivo: " + dev.motivo));
         overlay.hidden = false;
         return;

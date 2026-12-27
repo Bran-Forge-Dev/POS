@@ -110,6 +110,10 @@ body {
     text-align: left;
 }
 
+.panel-ancho {
+    max-width: 1180px;
+}
+
 .bloque {
     margin-top: 36px;
 }
@@ -544,6 +548,29 @@ td.estado-devuelta {
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
+}
+
+.btn-zona {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 0;
+    border: 0;
+    border-bottom: 1px dashed var(--borde);
+    background: none;
+    color: var(--texto);
+    font: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.btn-zona i {
+    color: var(--texto-2);
+}
+
+.btn-zona:hover {
+    color: var(--marca);
+    border-color: var(--marca);
 }
 
 .btn-renovar:hover {

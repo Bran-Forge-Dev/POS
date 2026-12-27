@@ -16,7 +16,7 @@ function _formaPago(v) {
     if (!medios.length) return "Efectivo";
     return medios.length > 1 ? "Mixto: " + medios.join(" + ") : medios[0];
 }
-const _fmtFecha = iso => new Date(iso).toLocaleString("es-MX",
+const _fmtFecha = iso => fechaHora(iso,
     { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 let _perfiles = {};   // id -> cuenta
@@ -45,12 +45,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (_esSuperadmin) document.getElementById("btnDevolucion").style.display = "none";
 
     // Rango por defecto del reporte: últimos 30 días
-    const hoy = new Date();
-    const hace30 = new Date();
-    hace30.setDate(hoy.getDate() - 30);
-    // en-CA da AAAA-MM-DD en hora local (toISOString usa UTC y de noche daba mañana)
-    document.getElementById("repDesde").value = hace30.toLocaleDateString("en-CA");
-    document.getElementById("repHasta").value = hoy.toLocaleDateString("en-CA");
+    const hoy = hoyISO();
+    document.getElementById("repDesde").value = sumarDias(hoy, -30);
+    document.getElementById("repHasta").value = hoy;
 
     await cargarPanel();
     await cargarReporte();
@@ -203,12 +200,11 @@ async function cerrarCorte() {
 // ---------- Ventas de hoy ----------
 
 async function cargarVentasHoy() {
-    const hoy = new Date();
-    hoy.setHours(0, 0, 0, 0);
+    const hoy = inicioDia(hoyISO());
     const { data: ventas } = await _supabase
         .from("pos_ventas")
         .select(`folio, cajero_id, fecha, total, pago, cambio, ${_CAMPOS_PAGO}, devuelto, cancelada, cancelada_en, cancelada_por, cancelada_motivo`)
-        .gte("fecha", hoy.toISOString())
+        .gte("fecha", hoy)
         .order("folio", { ascending: false });
 
     const tbody = document.getElementById("tbodyVentas");
@@ -652,8 +648,8 @@ async function cargarHistorial() {
 
     (cortes || []).forEach(c => {
         const tr = document.createElement("tr");
-        const hora = iso => new Date(iso).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit", hour12: false });
-        const dia = new Date(c.abierto_en).toLocaleDateString("es-MX", { day: "2-digit", month: "2-digit" });
+        const hora = iso => fechaHora(iso, { hour: "2-digit", minute: "2-digit", hour12: false });
+        const dia = fechaHora(c.abierto_en, { day: "2-digit", month: "2-digit" });
         const fin = c.estado === "abierto" ? "abierto" : hora(c.cerrado_en);
         _td(tr, `${dia} · ${hora(c.abierto_en)}–${fin}`);
         _td(tr, _perfiles[c.cajero_id] || "?");
@@ -686,10 +682,9 @@ async function cargarHistorial() {
 
 async function iniciarExportar() {
     if (!(await puedeExportar())) return;
-    const hoy = new Date();
-    const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
-    document.getElementById("expDesde").value = inicioMes.toLocaleDateString("en-CA");
-    document.getElementById("expHasta").value = hoy.toLocaleDateString("en-CA");
+    const hoy = hoyISO();
+    document.getElementById("expDesde").value = hoy.slice(0, 8) + "01";
+    document.getElementById("expHasta").value = hoy;
     document.getElementById("btnExportarVentas").addEventListener("click", exportarVentas);
     document.getElementById("bloqueExportar").hidden = false;
 }
@@ -701,10 +696,8 @@ async function exportarVentas() {
         toast("Revisa el rango de fechas.", "error");
         return;
     }
-    const inicio = new Date(desde + "T00:00:00").toISOString();
-    const finDia = new Date(hasta + "T00:00:00");
-    finDia.setDate(finDia.getDate() + 1);
-    const fin = finDia.toISOString();
+    const inicio = inicioDia(desde);
+    const fin = inicioDia(sumarDias(hasta, 1));
 
     await conBotonOcupado(document.getElementById("btnExportarVentas"), async () => {
         const [ventas, cortes, devoluciones, tiendas] = await Promise.all([

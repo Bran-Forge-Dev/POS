@@ -2,7 +2,8 @@
 // Tiendas (solo superadmin)
 // Lista las tiendas del proyecto, da de alta una nueva con
 // su usuario admin en un solo paso (Edge Function) y renueva
-// la licencia de cada tienda (pos_renovar_licencia).
+// la licencia de cada tienda (pos_renovar_licencia) y cambia su
+// zona horaria.
 // ===============================
 document.addEventListener("DOMContentLoaded", async function () {
     await requerirSesion();
@@ -43,7 +44,7 @@ async function cargarTiendas() {
     tbody.innerHTML = "";
     const conteo = { por_vencer: 0, gracia: 0, vencida: 0 };
     tiendas.forEach(t => {
-        const estado = estadoLicencia(t.licencia_hasta);
+        const estado = estadoLicencia(t.licencia_hasta, t.zona_horaria);
         if (estado in conteo) conteo[estado]++;
 
         const fila = document.createElement("tr");
@@ -66,6 +67,17 @@ async function cargarTiendas() {
         etiqueta.textContent = ESTADOS[estado];
         tdEstado.appendChild(etiqueta);
         fila.appendChild(tdEstado);
+
+        const tdZona = document.createElement("td");
+        const btnZona = document.createElement("button");
+        btnZona.type = "button";
+        btnZona.className = "btn-zona";
+        btnZona.title = "Cambiar zona horaria";
+        btnZona.innerHTML = '<i class="las la-clock"></i><span></span>';
+        btnZona.querySelector("span").textContent = nombreZona(t.zona_horaria);
+        btnZona.addEventListener("click", () => cambiarZona(t));
+        tdZona.appendChild(btnZona);
+        fila.appendChild(tdZona);
 
         const tdAlta = document.createElement("td");
         tdAlta.textContent = new Date(t.created_at).toLocaleDateString("es-MX");
@@ -104,15 +116,26 @@ const ESTADOS = {
     vencida: "Vencida"
 };
 
-function _hoyISO() {
-    const h = new Date();
-    return [h.getFullYear(), String(h.getMonth() + 1).padStart(2, "0"),
-        String(h.getDate()).padStart(2, "0")].join("-");
+// Mismas zonas que la restricción pos_tiendas_zona_horaria_check
+const ZONAS = [
+    ["America/Mexico_City", "Centro (CDMX, Guadalajara, Monterrey)"],
+    ["America/Cancun", "Sureste (Quintana Roo)"],
+    ["America/Mazatlan", "Pacífico (Sinaloa, Nayarit, BCS)"],
+    ["America/Hermosillo", "Sonora"],
+    ["America/Tijuana", "Noroeste (Baja California)"],
+    ["America/Matamoros", "Frontera noreste (Matamoros, Reynosa, N. Laredo)"],
+    ["America/Ciudad_Juarez", "Ciudad Juárez"]
+];
+
+function nombreZona(zona) {
+    const z = ZONAS.find(([id]) => id === zona);
+    return z ? z[1].replace(/ \(.*\)$/, "") : (zona || "Centro");
 }
 
-function estadoLicencia(hasta) {
+// La licencia se cuenta con el "hoy" de cada tienda
+function estadoLicencia(hasta, zona) {
     if (!hasta) return "sin_vencimiento";
-    const dias = Math.round((Date.parse(hasta) - Date.parse(_hoyISO())) / 86400000);
+    const dias = Math.round((Date.parse(hasta) - Date.parse(hoyISO(zona || ZONA_DEFECTO))) / 86400000);
     if (dias > 7) return "activa";
     if (dias >= 0) return "por_vencer";
     if (dias >= -3) return "gracia";
@@ -156,6 +179,23 @@ async function renovar(t) {
     toast(data
         ? `"${t.nombre}" queda activa hasta el ${fechaLicencia(data)}.`
         : `"${t.nombre}" queda sin vencimiento.`, "ok");
+    await cargarTiendas();
+}
+
+async function cambiarZona(t) {
+    const valores = await preguntarCampos(`Zona horaria: ${t.nombre}`, [
+        { label: "Zona de la tienda", opciones: ZONAS, valor: t.zona_horaria || ZONA_DEFECTO }
+    ]);
+    if (!valores || valores[0] === t.zona_horaria) return;
+
+    const { error } = await _supabase.from("pos_tiendas")
+        .update({ zona_horaria: valores[0] })
+        .eq("id", t.id);
+    if (error) {
+        toast("No se pudo cambiar la zona: " + error.message, "error");
+        return;
+    }
+    toast(`"${t.nombre}" ahora usa la hora de ${nombreZona(valores[0])}. Sus usuarios la verán al volver a entrar.`, "ok");
     await cargarTiendas();
 }
 

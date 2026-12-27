@@ -31,7 +31,7 @@ async function getPerfil() {
     // Trae también el nombre de la tienda (embed por FK tienda_id)
     const { data: perfil } = await _supabase
         .from("pos_perfiles")
-        .select("*, pos_tiendas(nombre)")
+        .select("*, pos_tiendas(nombre, zona_horaria)")
         .eq("id", user.id)
         .single();
 
@@ -80,6 +80,55 @@ function getLicencia() {
 function fechaLicencia(iso) {
     const [a, m, d] = iso.split("-");
     return `${d}/${m}/${a}`;
+}
+
+// ---------- Fechas en la zona horaria de la tienda ----------
+// La base guarda UTC; las horas y el "hoy" se muestran en la zona de
+// la tienda, no en la del equipo. El superadmin (sin tienda) usa la
+// zona del equipo.
+const ZONA_DEFECTO = "America/Mexico_City";
+
+function zonaHoraria() {
+    const perfil = _perfilCache || JSON.parse(sessionStorage.getItem(NEOV_PERFIL_KEY) || "null");
+    if (!perfil || !perfil.tienda_id) return Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return (perfil.pos_tiendas && perfil.pos_tiendas.zona_horaria) || ZONA_DEFECTO;
+}
+
+// fechaHora(iso, { hour: "2-digit", minute: "2-digit" }) en la zona de la tienda
+function fechaHora(iso, opciones, zona) {
+    return new Date(iso ?? Date.now()).toLocaleString("es-MX",
+        { ...opciones, timeZone: zona || zonaHoraria() });
+}
+
+// Hoy como "AAAA-MM-DD" en la zona de la tienda (o la indicada)
+function hoyISO(zona) {
+    return new Date().toLocaleDateString("en-CA", { timeZone: zona || zonaHoraria() });
+}
+
+// "AAAA-MM-DD" + n días (sin pasar por la zona del equipo)
+function sumarDias(fecha, n) {
+    const [a, m, d] = fecha.split("-").map(Number);
+    return new Date(Date.UTC(a, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+// Diferencia en ms entre la hora local de la zona y UTC en ese instante
+function _desfaseZona(ms, zona) {
+    const p = {};
+    new Intl.DateTimeFormat("en-US", {
+        timeZone: zona, hourCycle: "h23", year: "numeric", month: "2-digit",
+        day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit"
+    }).formatToParts(new Date(ms)).forEach(x => p[x.type] = Number(x.value));
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - ms;
+}
+
+// Inicio del día "AAAA-MM-DD" en la zona de la tienda, como ISO UTC
+// para filtrar columnas timestamptz (.gte("fecha", inicioDia(hoyISO())))
+function inicioDia(fecha, zona) {
+    zona = zona || zonaHoraria();
+    const [a, m, d] = fecha.split("-").map(Number);
+    const base = Date.UTC(a, m - 1, d);
+    const t = base - _desfaseZona(base, zona);
+    return new Date(base - _desfaseZona(t, zona)).toISOString();
 }
 
 // Limpia el perfil cacheado (al cerrar sesión o al entrar con

@@ -3,7 +3,7 @@
 // Uso:
 //   nvTicket({ folio, tienda, cajero, fecha, items, total,
 //              pago, cambio, cancelada }, onCerrar)
-//     items: [{ cantidad, descripcion, importe }]
+//     items: [{ cantidad, descripcion, importe, mayoreo }]
 //     cancelada: opcional -> imprime sello CANCELADA
 //     devuelto: opcional -> línea con lo ya devuelto
 //     devolucion: opcional { forma, motivo, fechaVenta } -> comprobante
@@ -157,7 +157,7 @@ function nvTicket(v, onCerrar) {
         c1.textContent = it.cantidad;
         c1.style.cssText = TK.td;
         const c2 = document.createElement("td");
-        c2.textContent = it.descripcion;
+        c2.textContent = it.mayoreo ? `${it.descripcion} (mayoreo)` : it.descripcion;
         c2.style.cssText = TK.td;
         const c3 = document.createElement("td");
         c3.textContent = formatoMoneda(it.importe);

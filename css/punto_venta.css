@@ -453,10 +453,20 @@ kbd {
     font-weight: 700;
 }
 
-.precio-mayoreo::after {
-    content: " M";
-    font-size: 0.75em;
-    vertical-align: super;
+.etiqueta-mayoreo {
+    display: none;
+    margin-left: 8px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #DBEAFE;
+    color: #1D4ED8;
+    font-size: 11px;
+    font-weight: 700;
+    vertical-align: 1px;
+}
+
+.fila-mayoreo .etiqueta-mayoreo {
+    display: inline-block;
 }
 
 /* ---------- Responsivo ---------- */

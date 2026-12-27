@@ -1,7 +1,7 @@
 // ===============================
 // Registro de usuario: crea la cuenta en Supabase Auth
 // y su perfil con rol en pos_perfiles.
-// Se usa _supabaseAdmin (persistSession: false) para que el
+// Se usa clienteAlta() (persistSession: false) para que el
 // signUp del nuevo usuario no cierre la sesión del admin.
 // ===============================
 async function guardarUsuario(event) {
@@ -21,7 +21,7 @@ async function guardarUsuario(event) {
     }
 
     // 1. Crear la cuenta de autenticación (email sintético)
-    const { data, error } = await _supabaseAdmin.auth.signUp({
+    const { data, error } = await clienteAlta().auth.signUp({
         email: `${cuenta}@${DOMINIO_USUARIOS}`,
         password: clave
     });

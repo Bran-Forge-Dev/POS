@@ -169,19 +169,25 @@ td.col-icono {
 
     table.tabla-productos,
     table.tabla-proveedores,
-    table.tabla-usuarios {
+    table.tabla-usuarios,
+    table.tabla-movimientos,
+    table.tabla-entrada {
         min-width: 0;
     }
 
     table.tabla-productos thead,
     table.tabla-proveedores thead,
-    table.tabla-usuarios thead {
+    table.tabla-usuarios thead,
+    table.tabla-movimientos thead,
+    table.tabla-entrada thead {
         display: none;
     }
 
     table.tabla-productos tbody,
     table.tabla-proveedores tbody,
-    table.tabla-usuarios tbody {
+    table.tabla-usuarios tbody,
+    table.tabla-movimientos tbody,
+    table.tabla-entrada tbody {
         display: flex;
         flex-direction: column;
         gap: 10px;
@@ -189,7 +195,9 @@ td.col-icono {
 
     table.tabla-productos tr,
     table.tabla-proveedores tr,
-    table.tabla-usuarios tr {
+    table.tabla-usuarios tr,
+    table.tabla-movimientos tr,
+    table.tabla-entrada tr {
         display: flex;
         flex-wrap: wrap;
         gap: 0 8px;
@@ -201,13 +209,17 @@ td.col-icono {
 
     table.tabla-productos tbody tr:hover,
     table.tabla-proveedores tbody tr:hover,
-    table.tabla-usuarios tbody tr:hover {
+    table.tabla-usuarios tbody tr:hover,
+    table.tabla-movimientos tbody tr:hover,
+    table.tabla-entrada tbody tr:hover {
         background: #fff;
     }
 
     table.tabla-productos td,
     table.tabla-proveedores td,
-    table.tabla-usuarios td {
+    table.tabla-usuarios td,
+    table.tabla-movimientos td,
+    table.tabla-entrada td {
         flex: 1 1 100%;
         display: flex;
         justify-content: space-between;
@@ -223,7 +235,9 @@ td.col-icono {
 
     table.tabla-productos td::before,
     table.tabla-proveedores td::before,
-    table.tabla-usuarios td::before {
+    table.tabla-usuarios td::before,
+    table.tabla-movimientos td::before,
+    table.tabla-entrada td::before {
         content: attr(data-label);
         flex-shrink: 0;
         color: var(--texto-2);
@@ -234,14 +248,18 @@ td.col-icono {
 
     table.tabla-productos td:first-child,
     table.tabla-proveedores td:first-child,
-    table.tabla-usuarios td:first-child {
+    table.tabla-usuarios td:first-child,
+    table.tabla-movimientos td:first-child,
+    table.tabla-entrada td:first-child {
         font-weight: 700;
     }
 
     /* Acciones: botones en una fila al pie de la tarjeta */
     table.tabla-productos td.col-icono,
     table.tabla-proveedores td.col-icono,
-    table.tabla-usuarios td.col-icono {
+    table.tabla-usuarios td.col-icono,
+    table.tabla-movimientos td.col-icono,
+    table.tabla-entrada td.col-icono {
         flex: 1 1 0;
         justify-content: center;
         align-items: center;
@@ -255,7 +273,9 @@ td.col-icono {
 
     table.tabla-productos td.col-icono::before,
     table.tabla-proveedores td.col-icono::before,
-    table.tabla-usuarios td.col-icono::before {
+    table.tabla-usuarios td.col-icono::before,
+    table.tabla-movimientos td.col-icono::before,
+    table.tabla-entrada td.col-icono::before {
         order: 2;
         color: var(--texto);
         font-size: 14px;

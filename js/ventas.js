@@ -233,11 +233,9 @@ async function cargarVentasHoy() {
         }
 
         const tdAccion = document.createElement("td");
-        const iconoTicket = document.createElement("i");
-        iconoTicket.className = "las la-receipt icono-ticket";
-        iconoTicket.title = "Ver / reimprimir ticket";
-        iconoTicket.addEventListener("click", () => reimprimirTicket(v));
-        tdAccion.appendChild(iconoTicket);
+        tdAccion.className = "col-acciones";
+        _accion(tdAccion, "la-receipt", "icono-ticket", "Ticket", "Ver / reimprimir ticket",
+            () => reimprimirTicket(v));
 
         if (v.cancelada) {
             tr.classList.add("venta-cancelada");
@@ -257,19 +255,13 @@ async function cargarVentasHoy() {
         } else {
             // El servidor valida el permiso real (admin o cajero con corte abierto)
             if (!_esSuperadmin && devuelto < Number(v.total)) {
-                const iconoDev = document.createElement("i");
-                iconoDev.className = "las la-undo icono-devolver";
-                iconoDev.title = "Devolución";
-                iconoDev.addEventListener("click", () => abrirDevolucion(v.folio));
-                tdAccion.appendChild(iconoDev);
+                _accion(tdAccion, "la-undo", "icono-devolver", "Devolución", "Devolución",
+                    () => abrirDevolucion(v.folio));
             }
             // Con devoluciones ya no se cancela (el stock regresaría dos veces)
             if (devuelto === 0) {
-                const icono = document.createElement("i");
-                icono.className = "las la-ban icono-cancelar";
-                icono.title = "Cancelar venta";
-                icono.addEventListener("click", () => cancelarVenta(v.folio));
-                tdAccion.appendChild(icono);
+                _accion(tdAccion, "la-ban", "icono-cancelar", "Cancelar", "Cancelar venta",
+                    () => cancelarVenta(v.folio));
             }
         }
         tr.appendChild(tdAccion);
@@ -281,6 +273,18 @@ async function cargarVentasHoy() {
     const activas = (ventas || []).filter(v => !v.cancelada).length;
     document.getElementById("totalHoy").textContent =
         activas ? ` — ${activas} venta(s), ${_fmt(totalDia)}` : "";
+}
+
+// Botón de acción: solo ícono en la tabla; con texto en las tarjetas del celular
+function _accion(td, icono, clase, texto, titulo, alClic) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "accion-venta " + clase;
+    btn.title = titulo;
+    btn.innerHTML = `<i class="las ${icono}"></i><span></span>`;
+    btn.querySelector("span").textContent = texto;
+    btn.addEventListener("click", alClic);
+    td.appendChild(btn);
 }
 
 // Cancelar venta: el servidor valida permisos y regresa el stock

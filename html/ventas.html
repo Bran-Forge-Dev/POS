@@ -31,7 +31,7 @@
     <h1 class="titulo">NeoVenta</h1>
   </header>
 
-  <main class="panel">
+  <main class="panel panel-ancho">
 
     <section class="bloque">
       <h2 class="subtitulo">Corte de caja</h2>
@@ -54,8 +54,8 @@
 
     <section class="bloque">
       <h2 class="subtitulo">Ventas de hoy<span id="totalHoy"></span></h2>
-      <div class="tabla-contenedor">
-        <table class="tabla">
+      <div class="tabla-contenedor contenedor-tarjetas">
+        <table class="tabla tabla-ventas">
           <thead>
             <tr>
               <th>Folio</th>
@@ -81,8 +81,8 @@
         <label>Hasta <input type="date" id="repHasta"></label>
         <button id="btnReporte" class="btn-card" type="button">Generar</button>
       </div>
-      <div class="tabla-contenedor">
-        <table class="tabla">
+      <div class="tabla-contenedor contenedor-tarjetas">
+        <table class="tabla tabla-top">
           <thead>
             <tr>
               <th>#</th>
@@ -99,7 +99,7 @@
 
     <section class="bloque">
       <h2 class="subtitulo">Historial de cortes</h2>
-      <div class="tabla-contenedor">
+      <div class="tabla-contenedor contenedor-tarjetas">
         <table class="tabla tabla-cortes">
           <thead>
             <tr>
@@ -109,11 +109,11 @@
               <th class="num">Ventas</th>
               <th class="num">Efectivo</th>
               <th class="num">Tarjeta</th>
-              <th class="num">Transf.</th>
+              <th class="num" data-label="Transferencia">Transf.</th>
               <th class="num">Total</th>
               <th class="num">Esperado</th>
               <th class="num">Contado</th>
-              <th class="num" title="Diferencia">Dif.</th>
+              <th class="num" title="Diferencia" data-label="Diferencia">Dif.</th>
             </tr>
           </thead>
           <tbody id="tbodyCortes"></tbody>

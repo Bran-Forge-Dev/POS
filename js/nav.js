@@ -11,6 +11,7 @@
         { href: "ventas.html", texto: "Ventas y caja", icono: "la-receipt" },
         { href: "ventas.html#reportes", texto: "Reportes", icono: "la-chart-bar" },
         { href: "productos.html", texto: "Productos", icono: "la-box", tambien: ["AgregarProductos.html"] },
+        { href: "entradas.html", texto: "Entradas", icono: "la-dolly" },
         { href: "proveedores.html", texto: "Proveedores", icono: "la-truck", tambien: ["agregar-proveedor.html"] },
         { href: "ControlUsuarios.html", texto: "Usuarios", icono: "la-user-friends", tambien: ["AgregarUsuarios.html"], roles: ["admin", "superadmin"] },
         { href: "tiendas.html", texto: "Tiendas", icono: "la-store-alt", roles: ["superadmin"] }

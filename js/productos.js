@@ -1,5 +1,6 @@
 // Productos desde Supabase (tabla pos_productos)
 let productos = [];
+let puedeAjustar = false;   // ajustes de stock: solo admin y superadmin
 
 const tablaBody = document.getElementById("tablaProductosBody");
 
@@ -46,6 +47,7 @@ function renderizarProductos() {
         fila.appendChild(tdCantidad);
         fila.appendChild(celdaIcono("la-trash-alt", () => eliminarProducto(index)));
         fila.appendChild(celdaIcono("la-edit", () => editarProducto(index)));
+        if (puedeAjustar) fila.appendChild(celdaIcono("la-balance-scale", () => ajustarStock(index)));
         tablaBody.appendChild(fila);
     });
 }
@@ -96,15 +98,14 @@ async function editarProducto(index) {
         { label: "Descripción", valor: p.descripcion },
         { label: "Precio costo", valor: p.costo },
         { label: "Precio venta", valor: p.venta },
-        { label: "Precio mayoreo", valor: p.mayoreo },
-        { label: "Cantidad actual", valor: p.cantidad }
+        { label: "Precio mayoreo", valor: p.mayoreo }
     ]);
     if (!valores) return;
 
-    const [descripcion, costo, venta, mayoreo, cantidad] = valores;
-    const nums = [Number(costo), Number(venta), Number(mayoreo), Number(cantidad)];
+    const [descripcion, costo, venta, mayoreo] = valores;
+    const nums = [Number(costo), Number(venta), Number(mayoreo)];
     if (!descripcion.trim() || nums.some(isNaN)) {
-        toast("Revisa los datos: precios y cantidad deben ser números.", "error");
+        toast("Revisa los datos: los precios deben ser números.", "error");
         return;
     }
 
@@ -112,8 +113,7 @@ async function editarProducto(index) {
         descripcion: descripcion.trim(),
         costo: nums[0],
         venta: nums[1],
-        mayoreo: nums[2],
-        cantidad: nums[3]
+        mayoreo: nums[2]
     };
 
     const { error } = await _supabase
@@ -130,5 +130,47 @@ async function editarProducto(index) {
     toast("Producto actualizado.", "ok");
 }
 
+/**
+ * Ajusta la existencia a la cantidad contada (queda en el historial)
+ * @param {number} index - Posición del producto en el array
+ */
+async function ajustarStock(index) {
+    const p = productos[index];
+    const valores = await preguntarCampos(`Ajustar stock: ${p.descripcion}`, [
+        { label: `Cantidad real (en sistema: ${p.cantidad})`, valor: p.cantidad, tipo: "number" },
+        { label: "Motivo (conteo, merma, producto dañado…)", valor: "" }
+    ]);
+    if (!valores) return;
+
+    const [cantidadTxt, motivo] = valores;
+    const cantidad = Number(cantidadTxt);
+    if (cantidadTxt.trim() === "" || !Number.isInteger(cantidad) || cantidad < 0) {
+        toast("La cantidad debe ser un número entero de 0 o más.", "error");
+        return;
+    }
+    if (motivo.trim().length < 3) {
+        toast("Escribe el motivo del ajuste.", "error");
+        return;
+    }
+
+    const { data, error } = await _supabase.rpc("pos_ajustar_stock", {
+        p_producto: p.id,
+        p_cantidad: cantidad,
+        p_motivo: motivo.trim()
+    });
+    if (error) {
+        toast("No se pudo ajustar: " + error.message, "error");
+        return;
+    }
+    productos[index] = { ...p, cantidad };
+    renderizarProductos();
+    toast(`Stock ajustado (${data > 0 ? "+" : ""}${data}). Queda en el historial de Entradas.`, "ok");
+}
+
 // Inicializar al cargar la página
-document.addEventListener("DOMContentLoaded", cargarProductos);
+document.addEventListener("DOMContentLoaded", async () => {
+    const perfil = await getPerfil();
+    puedeAjustar = !!perfil && (perfil.rol === "admin" || perfil.rol === "superadmin");
+    document.getElementById("thAjustar").hidden = !puedeAjustar;
+    await cargarProductos();
+});

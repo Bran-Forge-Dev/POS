@@ -186,7 +186,7 @@ async function preguntarCampos(titulo, campos) {
 // ---------- Tablas como tarjetas en celular ----------
 // En pantallas angostas (ver base.css) cada fila se muestra como tarjeta
 // y cada celda necesita el nombre de su columna en data-label.
-const _TABLAS_TARJETA = ".tabla-productos, .tabla-proveedores, .tabla-usuarios";
+const _TABLAS_TARJETA = ".tabla-productos, .tabla-proveedores, .tabla-usuarios, .tabla-movimientos, .tabla-entrada";
 
 function _etiquetarFilas(tabla) {
     const titulos = [...tabla.querySelectorAll("thead th")]

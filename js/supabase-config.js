@@ -8,9 +8,17 @@ const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 // Segundo cliente SIN persistir sesión: permite al admin registrar
 // usuarios nuevos sin que signUp reemplace su propia sesión activa.
-const _supabaseAdmin = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-    auth: { persistSession: false, autoRefreshToken: false }
-});
+// Se crea solo al usarse y con su propia storageKey, para no chocar
+// con el cliente principal ("Multiple GoTrueClient instances").
+let _clienteAlta = null;
+function clienteAlta() {
+    if (!_clienteAlta) {
+        _clienteAlta = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: { persistSession: false, autoRefreshToken: false, storageKey: "neoventa-alta" }
+        });
+    }
+    return _clienteAlta;
+}
 
 // Correo de soporte que ven tus clientes (ícono de audífonos en
 // el menú). Pon aquí tu correo; si queda vacío el ícono no sale.

@@ -177,6 +177,11 @@
     color: var(--marca);
 }
 
+.mov-devolucion {
+    background: #EFF8FF;
+    color: #175CD3;
+}
+
 .mov-nota {
     max-width: 220px;
     white-space: normal !important;

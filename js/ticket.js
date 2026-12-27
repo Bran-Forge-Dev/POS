@@ -5,6 +5,9 @@
 //              pago, cambio, cancelada }, onCerrar)
 //     items: [{ cantidad, descripcion, importe }]
 //     cancelada: opcional -> imprime sello CANCELADA
+//     devuelto: opcional -> línea con lo ya devuelto
+//     devolucion: opcional { forma, motivo, fechaVenta } -> comprobante
+//                 de devolución (items y total son lo devuelto)
 //     onCerrar: callback opcional al cerrar el modal
 //
 // Los estilos del ticket van INLINE: el CSS de las páginas usa
@@ -23,6 +26,12 @@
         }
         .nv-ticket-overlay[hidden] { display: none !important; }
         .nv-ticket-acciones { display: flex; gap: 12px; }
+        .nv-ticket-acciones button {
+            padding: 10px 24px; border-radius: 6px; font: 600 15px 'Inter', sans-serif;
+            cursor: pointer; border: 1px solid transparent;
+        }
+        .nv-ticket-acciones .verde { background: var(--ok, #15803D); color: #fff; }
+        .nv-ticket-acciones .gris { background: #fff; color: var(--texto, #111827); border-color: #D0D5DD; }
 
         @media print {
             body > *:not(#nvTicketOverlay) { display: none !important; }
@@ -91,7 +100,7 @@ function _nvTicketDOM() {
             <div style="${TK.sello}" id="nvTkSello" hidden>— CANCELADA —</div>
             <table style="${TK.tabla}" id="nvTkItems"></table>
             <div style="${TK.tot}" id="nvTkTotales"></div>
-            <p style="${TK.gracias}">¡Gracias por su compra!</p>
+            <p style="${TK.gracias}" id="nvTkPie">¡Gracias por su compra!</p>
         </div>
         <div class="nv-ticket-acciones">
             <button id="nvTkImprimir" class="btn verde" type="button">Imprimir</button>
@@ -120,7 +129,13 @@ function nvTicket(v, onCerrar) {
     document.getElementById("nvTkFolio").textContent = String(v.folio).padStart(6, "0");
     document.getElementById("nvTkFecha").textContent = fecha.toLocaleString("es-MX");
     document.getElementById("nvTkCajero").textContent = v.cajero || "";
-    document.getElementById("nvTkSello").hidden = !v.cancelada;
+    // Comprobante de devolución: mismo folio de la venta original
+    const dev = v.devolucion;
+    const sello = document.getElementById("nvTkSello");
+    sello.hidden = !v.cancelada && !dev;
+    sello.textContent = dev ? "— DEVOLUCIÓN —" : "— CANCELADA —";
+    sello.style.color = sello.style.borderColor = dev ? "#000" : "#c62828";
+    document.getElementById("nvTkPie").textContent = dev ? "Comprobante de devolución" : "¡Gracias por su compra!";
 
     const tabla = document.getElementById("nvTkItems");
     tabla.textContent = "";
@@ -164,6 +179,19 @@ function nvTicket(v, onCerrar) {
         d.append(s1, s2);
         return d;
     };
+    const texto = txt => {
+        const d = document.createElement("div");
+        d.style.cssText = TK.totFila + "display:block;";
+        d.textContent = txt;
+        return d;
+    };
+    if (dev) {
+        tot.append(linea("TOTAL DEVUELTO", v.total, true), texto("Reembolso: " + dev.forma));
+        if (dev.fechaVenta) tot.appendChild(texto("Venta del " + new Date(dev.fechaVenta).toLocaleDateString("es-MX")));
+        if (dev.motivo) tot.appendChild(texto("Motivo: " + dev.motivo));
+        overlay.hidden = false;
+        return;
+    }
     tot.append(linea("TOTAL", v.total, true));
     const desglose = [
         ["Efectivo", v.pago_efectivo],
@@ -182,6 +210,7 @@ function nvTicket(v, onCerrar) {
         tot.appendChild(ref);
     }
     tot.appendChild(linea("Cambio", v.cambio));
+    if (Number(v.devuelto) > 0) tot.appendChild(linea("Devuelto", -Number(v.devuelto)));
 
     overlay.hidden = false;
 }

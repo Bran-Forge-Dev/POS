@@ -4,7 +4,7 @@
 // de movimientos de inventario (altas, entradas y ajustes).
 // ============================================================
 
-const TIPOS_MOV = { alta: "Alta", entrada: "Entrada", ajuste: "Ajuste" };
+const TIPOS_MOV = { alta: "Alta", entrada: "Entrada", ajuste: "Ajuste", devolucion: "Devolución" };
 
 let _productos = [];
 let _proveedores = {};   // id -> nombre

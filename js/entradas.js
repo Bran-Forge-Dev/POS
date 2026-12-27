@@ -56,6 +56,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("btnHistorial").addEventListener("click", cargarHistorial);
     $("movBuscar").addEventListener("keydown", e => { if (e.key === "Enter") cargarHistorial(); });
 
+    if (await puedeExportar()) {
+        $("btnExportar").hidden = false;
+        $("btnExportar").addEventListener("click", () => conBotonOcupado($("btnExportar"), exportarMovimientos));
+    }
+
     await cargarCatalogos();
     renderEntrada();
     await cargarHistorial();
@@ -244,6 +249,27 @@ async function guardar() {
 
 // ---------- Historial ----------
 
+function _consultaMovimientos(desde, hasta) {
+    const inicio = new Date(desde + "T00:00:00");
+    const fin = new Date(hasta + "T00:00:00");
+    fin.setDate(fin.getDate() + 1);
+    let consulta = _supabase
+        .from("pos_movimientos_inventario")
+        .select("*")
+        .gte("fecha", inicio.toISOString())
+        .lt("fecha", fin.toISOString())
+        .order("fecha", { ascending: false });
+    if ($("movTipo").value) consulta = consulta.eq("tipo", $("movTipo").value);
+    return consulta;
+}
+
+function _filtrarTexto(movs) {
+    const q = $("movBuscar").value.trim().toLowerCase();
+    return movs.filter(m => !q
+        || m.codigo.toLowerCase().includes(q)
+        || m.descripcion.toLowerCase().includes(q));
+}
+
 async function cargarHistorial() {
     const desde = $("movDesde").value;
     const hasta = $("movHasta").value;
@@ -251,29 +277,12 @@ async function cargarHistorial() {
         toast("Revisa el rango de fechas.", "error");
         return;
     }
-    const inicio = new Date(desde + "T00:00:00");
-    const fin = new Date(hasta + "T00:00:00");
-    fin.setDate(fin.getDate() + 1);
-
-    let consulta = _supabase
-        .from("pos_movimientos_inventario")
-        .select("*")
-        .gte("fecha", inicio.toISOString())
-        .lt("fecha", fin.toISOString())
-        .order("fecha", { ascending: false })
-        .limit(500);
-    if ($("movTipo").value) consulta = consulta.eq("tipo", $("movTipo").value);
-
-    const { data, error } = await consulta;
+    const { data, error } = await _consultaMovimientos(desde, hasta).limit(500);
     if (error) {
         toast("No se pudo cargar el historial.", "error");
         return;
     }
-
-    const q = $("movBuscar").value.trim().toLowerCase();
-    const movs = (data || []).filter(m => !q
-        || m.codigo.toLowerCase().includes(q)
-        || m.descripcion.toLowerCase().includes(q));
+    const movs = _filtrarTexto(data || []);
 
     const tbody = $("tbodyMovimientos");
     tbody.textContent = "";
@@ -296,4 +305,39 @@ async function cargarHistorial() {
         tbody.appendChild(tr);
     });
     $("movVacio").hidden = movs.length > 0;
+}
+
+// ---------- Exportar a Excel (solo admin) ----------
+
+async function exportarMovimientos() {
+    const desde = $("movDesde").value;
+    const hasta = $("movHasta").value;
+    if (!desde || !hasta || desde > hasta) {
+        toast("Revisa el rango de fechas.", "error");
+        return;
+    }
+    const [todos, tiendas] = await Promise.all([
+        traerTodo(() => _consultaMovimientos(desde, hasta)),
+        nombresTiendas()
+    ]);
+    const movs = _filtrarTexto(todos);
+    if (!movs.length) {
+        toast("No hay movimientos con esos filtros.", "info");
+        return;
+    }
+    const filas = movs.map(m => [
+        ...(tiendas ? [tiendas[m.tienda_id] || ""] : []),
+        fechaExcel(m.fecha), m.codigo, m.descripcion, TIPOS_MOV[m.tipo] || m.tipo,
+        m.cantidad, m.antes, m.despues, m.costo == null ? "" : Number(m.costo),
+        m.proveedor_id ? (_proveedores[m.proveedor_id] || "") : "",
+        _usuarios[m.usuario_id] || "", m.nota || ""
+    ]);
+    await exportarExcel(`movimientos_${desde}_${hasta}.xlsx`, [{
+        nombre: "Movimientos",
+        columnas: [...(tiendas ? [{ titulo: "Tienda" }] : []), { titulo: "Fecha" }, { titulo: "Código" },
+            { titulo: "Producto" }, { titulo: "Tipo" }, { titulo: "Cantidad" }, { titulo: "Antes" },
+            { titulo: "Después" }, { titulo: "Costo", tipo: "dinero" }, { titulo: "Proveedor" },
+            { titulo: "Usuario" }, { titulo: "Nota" }],
+        filas
+    }]);
 }

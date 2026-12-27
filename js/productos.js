@@ -172,5 +172,31 @@ document.addEventListener("DOMContentLoaded", async () => {
     const perfil = await getPerfil();
     puedeAjustar = !!perfil && (perfil.rol === "admin" || perfil.rol === "superadmin");
     document.getElementById("thAjustar").hidden = !puedeAjustar;
+    if (await puedeExportar()) {
+        const boton = document.getElementById("btnExportar");
+        boton.hidden = false;
+        boton.addEventListener("click", () => conBotonOcupado(boton, exportarProductos));
+    }
     await cargarProductos();
 });
+
+async function exportarProductos() {
+    if (!productos.length) {
+        toast("No hay productos para exportar.", "info");
+        return;
+    }
+    const tiendas = await nombresTiendas();
+    const filas = productos.map(p => [
+        ...(tiendas ? [tiendas[p.tienda_id] || ""] : []),
+        p.codigo, p.descripcion, Number(p.costo), Number(p.venta), Number(p.mayoreo),
+        p.cantidad, Number(p.minimo) || 0, Math.round(p.costo * p.cantidad * 100) / 100
+    ]);
+    await exportarExcel(`productos_${new Date().toLocaleDateString("en-CA")}.xlsx`, [{
+        nombre: "Productos",
+        columnas: [...(tiendas ? [{ titulo: "Tienda" }] : []), { titulo: "Código" }, { titulo: "Descripción" },
+            { titulo: "Costo", tipo: "dinero" }, { titulo: "Precio venta", tipo: "dinero" },
+            { titulo: "Precio mayoreo", tipo: "dinero" }, { titulo: "Existencia" }, { titulo: "Mínimo" },
+            { titulo: "Valor en inventario (costo)", tipo: "dinero" }],
+        filas
+    }]);
+}

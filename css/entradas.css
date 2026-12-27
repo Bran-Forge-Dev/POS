@@ -229,7 +229,8 @@
         justify-content: space-between;
     }
 
-    .reporte-filtros .btn-card {
+    .reporte-filtros .btn-card,
+    .reporte-filtros .btn-exportar {
         width: 100%;
         margin: 0;
     }

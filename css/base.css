@@ -516,3 +516,39 @@ body.con-lateral > .encabezado {
         display: none;
     }
 }
+
+/* Botón secundario para exportar a Excel (solo admin) */
+.btn-exportar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 18px;
+    background: #fff;
+    color: var(--texto);
+    border: 1px solid #D0D5DD;
+    border-radius: var(--radio);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.btn-exportar:hover {
+    background: var(--fondo-tabla);
+}
+
+.btn-exportar:disabled {
+    opacity: .6;
+    cursor: default;
+}
+
+.btn-exportar i {
+    font-size: 19px;
+    color: var(--ok);
+}
+
+.btn-exportar[hidden] {
+    display: none;
+}

@@ -37,6 +37,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     await cargarPanel();
     await cargarReporte();
+    await iniciarExportar();
 });
 
 async function cargarPanel() {
@@ -370,6 +371,104 @@ async function cargarHistorial() {
             if (dif !== 0) tdDif.classList.add(dif < 0 ? "dif-neg" : "dif-pos");
         }
         tbody.appendChild(tr);
+    });
+}
+
+// ---------- Exportar a Excel (solo admin) ----------
+
+async function iniciarExportar() {
+    if (!(await puedeExportar())) return;
+    const hoy = new Date();
+    const inicioMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+    document.getElementById("expDesde").value = inicioMes.toLocaleDateString("en-CA");
+    document.getElementById("expHasta").value = hoy.toLocaleDateString("en-CA");
+    document.getElementById("btnExportarVentas").addEventListener("click", exportarVentas);
+    document.getElementById("bloqueExportar").hidden = false;
+}
+
+async function exportarVentas() {
+    const desde = document.getElementById("expDesde").value;
+    const hasta = document.getElementById("expHasta").value;
+    if (!desde || !hasta || desde > hasta) {
+        toast("Revisa el rango de fechas.", "error");
+        return;
+    }
+    const inicio = new Date(desde + "T00:00:00").toISOString();
+    const finDia = new Date(hasta + "T00:00:00");
+    finDia.setDate(finDia.getDate() + 1);
+    const fin = finDia.toISOString();
+
+    await conBotonOcupado(document.getElementById("btnExportarVentas"), async () => {
+        const [ventas, cortes, tiendas] = await Promise.all([
+            traerTodo(() => _supabase
+                .from("pos_ventas")
+                .select(`folio, tienda_id, cajero_id, fecha, total, cambio, ${_CAMPOS_PAGO}, cancelada, cancelada_por, cancelada_motivo, pos_detalle_venta(codigo, descripcion, precio, cantidad)`)
+                .gte("fecha", inicio).lt("fecha", fin)
+                .order("folio")),
+            traerTodo(() => _supabase
+                .from("pos_cortes")
+                .select("*")
+                .gte("abierto_en", inicio).lt("abierto_en", fin)
+                .order("abierto_en")),
+            nombresTiendas()
+        ]);
+        if (!ventas.length && !cortes.length) {
+            toast("No hay ventas ni cortes en ese rango.", "info");
+            return;
+        }
+
+        const colTienda = tiendas ? [{ titulo: "Tienda" }] : [];
+        const tienda = id => tiendas ? [tiendas[id] || ""] : [];
+        const num = v => v == null ? "" : Number(v);
+        const estado = v => v.cancelada ? "Cancelada" : "Activa";
+
+        const filasVentas = ventas.map(v => [
+            ...tienda(v.tienda_id), v.folio, fechaExcel(v.fecha), _perfiles[v.cajero_id] || "",
+            estado(v), num(v.total), num(v.pago_efectivo), num(v.cambio), num(v.pago_tarjeta),
+            num(v.pago_transferencia), _formaPago(v), v.referencia_pago || "",
+            v.cancelada ? (_perfiles[v.cancelada_por] || "") : "", v.cancelada_motivo || ""
+        ]);
+        const filasDetalle = ventas.flatMap(v => (v.pos_detalle_venta || []).map(d => [
+            ...tienda(v.tienda_id), v.folio, fechaExcel(v.fecha), d.codigo, d.descripcion,
+            d.cantidad, num(d.precio), Math.round(d.cantidad * d.precio * 100) / 100, estado(v)
+        ]));
+        const filasCortes = cortes.map(c => [
+            ...tienda(c.tienda_id), fechaExcel(c.abierto_en), fechaExcel(c.cerrado_en),
+            _perfiles[c.cajero_id] || "", c.estado === "abierto" ? "Abierto" : "Cerrado",
+            num(c.fondo_inicial), num(c.num_ventas), num(c.ventas_efectivo), num(c.ventas_tarjeta),
+            num(c.ventas_transferencia), num(c.total_ventas), num(c.efectivo_esperado),
+            num(c.efectivo_contado), num(c.diferencia)
+        ]);
+        const DIN = "dinero";
+
+        await exportarExcel(`ventas_${desde}_${hasta}.xlsx`, [
+            {
+                nombre: "Ventas",
+                columnas: [...colTienda, { titulo: "Folio" }, { titulo: "Fecha" }, { titulo: "Cajero" },
+                    { titulo: "Estado" }, { titulo: "Total", tipo: DIN }, { titulo: "Efectivo recibido", tipo: DIN },
+                    { titulo: "Cambio", tipo: DIN }, { titulo: "Tarjeta", tipo: DIN }, { titulo: "Transferencia", tipo: DIN },
+                    { titulo: "Forma de pago" }, { titulo: "Referencia" }, { titulo: "Cancelada por" },
+                    { titulo: "Motivo de cancelación" }],
+                filas: filasVentas
+            },
+            {
+                nombre: "Productos vendidos",
+                columnas: [...colTienda, { titulo: "Folio" }, { titulo: "Fecha" }, { titulo: "Código" },
+                    { titulo: "Producto" }, { titulo: "Cantidad" }, { titulo: "Precio", tipo: DIN },
+                    { titulo: "Importe", tipo: DIN }, { titulo: "Estado de la venta" }],
+                filas: filasDetalle
+            },
+            {
+                nombre: "Cortes",
+                columnas: [...colTienda, { titulo: "Apertura" }, { titulo: "Cierre" }, { titulo: "Cajero" },
+                    { titulo: "Estado" }, { titulo: "Fondo", tipo: DIN }, { titulo: "Ventas" },
+                    { titulo: "Efectivo", tipo: DIN }, { titulo: "Tarjeta", tipo: DIN },
+                    { titulo: "Transferencia", tipo: DIN }, { titulo: "Total vendido", tipo: DIN },
+                    { titulo: "Efectivo esperado", tipo: DIN }, { titulo: "Contado", tipo: DIN },
+                    { titulo: "Diferencia", tipo: DIN }],
+                filas: filasCortes
+            }
+        ]);
     });
 }
 

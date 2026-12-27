@@ -14,6 +14,7 @@
 <script src="../js/ui.js"></script>
 <script src="../js/nav.js"></script>
 <script src="../js/ticket.js"></script>
+<script src="../js/exportar.js"></script>
 <script>requerirSesion();</script>
 <script src="../js/ventas.js" defer></script>
 <title>NeoVenta - Ventas</title>
@@ -110,6 +111,18 @@
           </thead>
           <tbody id="tbodyCortes"></tbody>
         </table>
+      </div>
+    </section>
+
+    <section class="bloque" id="bloqueExportar" hidden>
+      <h2 class="subtitulo">Exportar a Excel</h2>
+      <p class="exportar-ayuda">Ventas, productos vendidos y cortes del rango, cada uno en su hoja.</p>
+      <div class="reporte-filtros">
+        <label>Desde <input type="date" id="expDesde"></label>
+        <label>Hasta <input type="date" id="expHasta"></label>
+        <button id="btnExportarVentas" class="btn-exportar" type="button">
+          <i class="las la-file-excel"></i> Descargar Excel
+        </button>
       </div>
     </section>
 

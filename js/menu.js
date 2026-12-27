@@ -3,7 +3,7 @@
 // directo al Punto de venta.
 // ============================================================
 
-const _hora = iso => new Date(iso).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+const _hora = iso => fechaHora(iso, { hour: "2-digit", minute: "2-digit" });
 
 document.addEventListener("DOMContentLoaded", async function () {
     const perfil = await getPerfil();
@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         return;
     }
 
-    const fecha = new Date().toLocaleDateString("es-MX", { weekday: "long", day: "numeric", month: "long" });
+    const fecha = fechaHora(null, { weekday: "long", day: "numeric", month: "long" });
     const tienda = perfil && perfil.pos_tiendas ? ` · ${perfil.pos_tiendas.nombre}` : " · Todas las tiendas";
     document.getElementById("fechaHoy").textContent = fecha.charAt(0).toUpperCase() + fecha.slice(1) + tienda;
 
@@ -48,19 +48,18 @@ async function cargarCaja(todas) {
 }
 
 async function cargarVentas() {
-    const hoy = new Date();
-    hoy.setHours(0, 0, 0, 0);
+    const hoy = inicioDia(hoyISO());
     const { data } = await _supabase
         .from("pos_ventas")
         .select("folio, fecha, total, cancelada, pago_tarjeta, pago_transferencia")
-        .gte("fecha", hoy.toISOString())
+        .gte("fecha", hoy)
         .order("folio", { ascending: false });
 
     // Devoluciones hechas hoy (aunque la venta sea de otro día)
     const { data: devs } = await _supabase
         .from("pos_devoluciones")
         .select("total, forma")
-        .gte("fecha", hoy.toISOString());
+        .gte("fecha", hoy);
     const devoluciones = devs || [];
     const devuelto = forma => devoluciones
         .filter(d => !forma || d.forma === forma)

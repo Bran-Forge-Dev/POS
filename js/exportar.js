@@ -49,7 +49,7 @@ async function traerTodo(crearConsulta) {
 
 function fechaExcel(iso) {
     if (!iso) return "";
-    return new Date(iso).toLocaleString("es-MX", {
+    return fechaHora(iso, {
         day: "2-digit", month: "2-digit", year: "numeric",
         hour: "2-digit", minute: "2-digit", hour12: false
     }).replace(",", "");

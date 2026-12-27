@@ -13,7 +13,7 @@ let _entrada = [];       // { producto, cantidad, costo }
 let _actual = null;      // producto encontrado en el campo código
 
 const $ = id => document.getElementById(id);
-const _fmtFechaMov = iso => new Date(iso).toLocaleString("es-MX",
+const _fmtFechaMov = iso => fechaHora(iso,
     { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 function _td(tr, texto, clase) {
@@ -25,11 +25,9 @@ function _td(tr, texto, clase) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-    const hoy = new Date();
-    const hace7 = new Date();
-    hace7.setDate(hoy.getDate() - 7);
-    $("movDesde").value = hace7.toLocaleDateString("en-CA");
-    $("movHasta").value = hoy.toLocaleDateString("en-CA");
+    const hoy = hoyISO();
+    $("movDesde").value = sumarDias(hoy, -7);
+    $("movHasta").value = hoy;
 
     $("codigo").addEventListener("input", () => buscarProducto(false));
     $("codigo").addEventListener("keydown", e => {
@@ -250,14 +248,11 @@ async function guardar() {
 // ---------- Historial ----------
 
 function _consultaMovimientos(desde, hasta) {
-    const inicio = new Date(desde + "T00:00:00");
-    const fin = new Date(hasta + "T00:00:00");
-    fin.setDate(fin.getDate() + 1);
     let consulta = _supabase
         .from("pos_movimientos_inventario")
         .select("*")
-        .gte("fecha", inicio.toISOString())
-        .lt("fecha", fin.toISOString())
+        .gte("fecha", inicioDia(desde))
+        .lt("fecha", inicioDia(sumarDias(hasta, 1)))
         .order("fecha", { ascending: false });
     if ($("movTipo").value) consulta = consulta.eq("tipo", $("movTipo").value);
     return consulta;

@@ -228,7 +228,7 @@ async function exportarProductos() {
         p.codigo, p.descripcion, Number(p.costo), Number(p.venta), Number(p.mayoreo),
         p.mayoreo_desde || "", p.cantidad, Number(p.minimo) || 0, Math.round(p.costo * p.cantidad * 100) / 100
     ]);
-    await exportarExcel(`productos_${new Date().toLocaleDateString("en-CA")}.xlsx`, [{
+    await exportarExcel(`productos_${hoyISO()}.xlsx`, [{
         nombre: "Productos",
         columnas: [...(tiendas ? [{ titulo: "Tienda" }] : []), { titulo: "Código" }, { titulo: "Descripción" },
             { titulo: "Costo", tipo: "dinero" }, { titulo: "Precio venta", tipo: "dinero" },

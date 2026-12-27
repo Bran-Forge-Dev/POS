@@ -87,9 +87,7 @@
                 ? "Tu licencia vence hoy."
                 : `Tu licencia vence el ${vence} (${lic.dias === 1 ? "mañana" : "en " + lic.dias + " días"}).`;
         } else if (lic.estado === "gracia") {
-            const [a, m, d] = lic.hasta.split("-").map(Number);
-            const limite = new Date(a, m - 1, d + 3).toLocaleDateString("es-MX",
-                { day: "2-digit", month: "2-digit", year: "numeric" });
+            const limite = fechaLicencia(sumarDias(lic.hasta, 3));
             texto = `Tu licencia venció el ${vence}. Puedes seguir vendiendo hasta el ${limite}; después no se podrá vender ni abrir caja.`;
         } else if (lic.estado === "vencida") {
             texto = `La licencia venció el ${vence}. No se puede vender ni abrir caja hasta renovarla.`;

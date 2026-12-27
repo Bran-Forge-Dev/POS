@@ -186,12 +186,12 @@ async function preguntarCampos(titulo, campos) {
 // ---------- Tablas como tarjetas en celular ----------
 // En pantallas angostas (ver base.css) cada fila se muestra como tarjeta
 // y cada celda necesita el nombre de su columna en data-label.
-const _TABLAS_TARJETA = ".tabla-productos, .tabla-proveedores, .tabla-usuarios, .tabla-movimientos, .tabla-entrada";
+const _TABLAS_TARJETA = ".tabla-productos, .tabla-proveedores, .tabla-usuarios, .tabla-movimientos, .tabla-entrada, .tabla-cortes";
 
 function _etiquetarFilas(tabla) {
     const titulos = [...tabla.querySelectorAll("thead th")]
         .filter(th => !th.hidden)
-        .map(th => th.textContent.trim());
+        .map(th => th.dataset.label || th.textContent.trim());
     tabla.querySelectorAll("tbody tr").forEach(tr => {
         [...tr.children].forEach((td, i) => {
             if (titulos[i]) td.dataset.label = titulos[i];

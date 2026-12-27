@@ -303,6 +303,19 @@ body {
     color: var(--marca);
 }
 
+.accion-venta {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 1.15rem;
+    line-height: 1;
+}
+
+.accion-venta span {
+    display: none;
+}
+
 td.estado-parcial {
     color: #93370D;
     font-weight: 600;
@@ -576,4 +589,215 @@ td.estado-devuelta {
 .btn-renovar:hover {
     border-color: var(--marca);
     color: var(--marca);
+}
+
+/* ---------- Ventas, más vendidos y cortes como tarjetas en celular ---------- */
+
+@media (max-width: 700px) {
+    .contenedor-tarjetas {
+        overflow: visible;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .contenedor-tarjetas .tabla thead {
+        display: none;
+    }
+
+    .contenedor-tarjetas .tabla tbody {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .contenedor-tarjetas .tabla tr {
+        display: grid;
+        gap: 4px 10px;
+        padding: 12px 14px;
+        background: #fff;
+        border: 1px solid var(--borde);
+        border-radius: var(--radio-card);
+    }
+
+    .contenedor-tarjetas .tabla tbody tr:hover {
+        background: #fff;
+    }
+
+    .contenedor-tarjetas .tabla td {
+        height: auto;
+        padding: 0;
+        border: 0;
+        white-space: normal;
+        text-align: left;
+    }
+
+    .contenedor-tarjetas .tabla td[colspan] {
+        grid-column: 1 / -1;
+    }
+
+    /* Ventas de hoy */
+    .tabla-ventas tr {
+        grid-template-columns: auto auto 1fr;
+        grid-template-areas:
+            "folio hora cajero"
+            "total total estado"
+            "forma forma forma"
+            "pago cambio cambio"
+            "acciones acciones acciones";
+        align-items: baseline;
+    }
+
+    .tabla-ventas td:nth-child(1) { grid-area: folio; font-weight: 700; }
+    .tabla-ventas td:nth-child(2) { grid-area: hora; color: var(--texto-2); }
+    .tabla-ventas td:nth-child(3) { grid-area: cajero; color: var(--texto-2); }
+    .tabla-ventas td:nth-child(3)::before { content: "· "; }
+    .tabla-ventas td:nth-child(4) { grid-area: total; margin-top: 4px; font-size: 22px; font-weight: 700; }
+    .tabla-ventas td:nth-child(5) { grid-area: forma; }
+    .tabla-ventas td:nth-child(6) { grid-area: pago; color: var(--texto-2); font-size: 13px; }
+    .tabla-ventas td:nth-child(6)::before { content: "Pagó "; }
+    .tabla-ventas td:nth-child(7) { grid-area: cambio; color: var(--texto-2); font-size: 13px; }
+    .tabla-ventas td:nth-child(7)::before { content: "· Cambio "; }
+    .tabla-ventas td:nth-child(8) { grid-area: estado; justify-self: end; text-align: right; font-weight: 600; }
+    .tabla-ventas td:nth-child(8) .cancel-detalle { margin-left: auto; }
+
+    .tabla-ventas td.col-acciones {
+        grid-area: acciones;
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .tabla-ventas .accion-venta {
+        flex: 1 1 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 42px;
+        margin: 0;
+        padding: 8px 6px;
+        border: 1px solid var(--borde);
+        border-radius: var(--radio);
+        background: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .tabla-ventas .accion-venta i {
+        font-size: 20px;
+    }
+
+    .tabla-ventas .accion-venta span {
+        display: inline;
+    }
+
+    .tabla-ventas tr.venta-cancelada td.col-acciones {
+        text-decoration: none;
+    }
+
+    .tabla-ventas tr.venta-cancelada {
+        background: var(--fondo-tabla);
+    }
+
+    .tabla-ventas tr.venta-cancelada:hover {
+        background: var(--fondo-tabla);
+    }
+
+    /* Más vendidos */
+    .tabla-top tr {
+        grid-template-columns: auto 1fr auto;
+        grid-template-areas:
+            "n producto importe"
+            "n codigo unidades";
+        padding: 10px 14px;
+    }
+
+    .tabla-top td:nth-child(1) { grid-area: n; align-self: center; color: var(--texto-2); font-weight: 700; }
+    .tabla-top td:nth-child(1)::after { content: "."; }
+    .tabla-top td:nth-child(2) { grid-area: codigo; color: var(--texto-2); font-size: 12px; }
+    .tabla-top td:nth-child(3) { grid-area: producto; font-weight: 600; }
+    .tabla-top td:nth-child(4) { grid-area: unidades; text-align: right; color: var(--texto-2); font-size: 13px; }
+    .tabla-top td:nth-child(4)::after { content: " pzas"; }
+    .tabla-top td:nth-child(5) { grid-area: importe; text-align: right; font-weight: 700; }
+
+    /* Historial de cortes: todo el detalle en 2 columnas */
+    .tabla-cortes tr {
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 16px;
+    }
+
+    .tabla-cortes td {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        font-size: 13px;
+    }
+
+    .tabla-cortes td::before {
+        content: attr(data-label);
+        color: var(--texto-2);
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .tabla-cortes td:nth-child(1),
+    .tabla-cortes td:nth-child(2) {
+        order: -2;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .tabla-cortes td:nth-child(1)::before,
+    .tabla-cortes td:nth-child(2)::before {
+        content: none;
+    }
+
+    .tabla-cortes td:nth-child(2) {
+        justify-content: flex-end;
+        color: var(--texto-2);
+    }
+
+    .tabla-cortes td:nth-child(8) {
+        order: -1;
+        grid-column: 1 / -1;
+        flex-wrap: wrap;
+        margin: 4px 0 2px;
+        padding: 6px 0;
+        border-top: 1px solid var(--borde);
+        border-bottom: 1px solid var(--borde);
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .tabla-cortes td:nth-child(8) .corte-dev {
+        flex-basis: 100%;
+        text-align: right;
+        font-size: 12px;
+        font-weight: 400;
+    }
+}
+
+@media (max-width: 600px) {
+    .reporte-filtros {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    .reporte-filtros label {
+        justify-content: space-between;
+    }
+
+    .reporte-filtros input[type="date"] {
+        flex: 1;
+        max-width: 220px;
+    }
+
+    .reporte-filtros .btn-card,
+    .reporte-filtros .btn-exportar {
+        justify-content: center;
+        width: 100%;
+    }
 }

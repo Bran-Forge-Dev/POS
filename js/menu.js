@@ -56,25 +56,40 @@ async function cargarVentas() {
         .gte("fecha", hoy.toISOString())
         .order("folio", { ascending: false });
 
+    // Devoluciones hechas hoy (aunque la venta sea de otro día)
+    const { data: devs } = await _supabase
+        .from("pos_devoluciones")
+        .select("total, forma")
+        .gte("fecha", hoy.toISOString());
+    const devoluciones = devs || [];
+    const devuelto = forma => devoluciones
+        .filter(d => !forma || d.forma === forma)
+        .reduce((s, d) => s + Number(d.total), 0);
+
     const ventas = data || [];
     const activas = ventas.filter(v => !v.cancelada);
-    const total = activas.reduce((s, v) => s + Number(v.total), 0);
+    const total = activas.reduce((s, v) => s + Number(v.total), 0) - devuelto();
     const canceladas = ventas.length - activas.length;
 
     document.getElementById("totalHoy").textContent = formatoMoneda(total);
-    const tarjeta = activas.reduce((s, v) => s + Number(v.pago_tarjeta || 0), 0);
-    const transferencia = activas.reduce((s, v) => s + Number(v.pago_transferencia || 0), 0);
+    const tarjeta = activas.reduce((s, v) => s + Number(v.pago_tarjeta || 0), 0) - devuelto("tarjeta");
+    const transferencia = activas.reduce((s, v) => s + Number(v.pago_transferencia || 0), 0) - devuelto("transferencia");
     const desglose = [`${activas.length} ${activas.length === 1 ? "venta" : "ventas"}`];
-    if (tarjeta > 0 || transferencia > 0) {
+    if (tarjeta !== 0 || transferencia !== 0) {
         desglose.push("efectivo " + formatoMoneda(total - tarjeta - transferencia));
         if (tarjeta > 0) desglose.push("tarjeta " + formatoMoneda(tarjeta));
         if (transferencia > 0) desglose.push("transf. " + formatoMoneda(transferencia));
     }
     document.getElementById("ventasHoy").textContent = desglose.join(" · ");
     document.getElementById("ticketPromedio").textContent = formatoMoneda(activas.length ? total / activas.length : 0);
-    document.getElementById("canceladasHoy").textContent = canceladas
-        ? `${canceladas} ${canceladas === 1 ? "cancelada" : "canceladas"}`
-        : "Sin cancelaciones";
+    const incidencias = [];
+    if (canceladas) incidencias.push(`${canceladas} ${canceladas === 1 ? "cancelada" : "canceladas"}`);
+    if (devoluciones.length) {
+        incidencias.push(`${devoluciones.length} ${devoluciones.length === 1 ? "devolución" : "devoluciones"} (${formatoMoneda(devuelto())})`);
+    }
+    document.getElementById("canceladasHoy").textContent = incidencias.length
+        ? incidencias.join(" · ")
+        : "Sin cancelaciones ni devoluciones";
 
     const tbody = document.getElementById("tbodyUltimas");
     tbody.textContent = "";

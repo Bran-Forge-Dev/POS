@@ -18,6 +18,7 @@ form.addEventListener("submit", async function (e) {
         costo: Number(document.getElementById("costo").value),
         venta: Number(document.getElementById("venta").value),
         mayoreo: Number(document.getElementById("mayoreo").value),
+        mayoreo_desde: null,
         cantidad: Number(document.getElementById("cantidad").value),
         minimo: Number(document.getElementById("minimo").value)
     };
@@ -25,6 +26,19 @@ form.addEventListener("submit", async function (e) {
     if (!producto.codigo || !producto.descripcion) {
         toast("Completa todos los campos obligatorios", "error");
         return;
+    }
+    const desde = document.getElementById("mayoreoDesde").value.trim();
+    if (desde) {
+        const n = Number(desde);
+        if (!Number.isInteger(n) || n < 2) {
+            toast("\"Mayoreo desde\" debe ser un número entero de 2 piezas o más.", "error");
+            return;
+        }
+        if (!(producto.mayoreo > 0)) {
+            toast("Para aplicar mayoreo desde ciertas piezas, pon primero el precio de mayoreo.", "error");
+            return;
+        }
+        producto.mayoreo_desde = n;
     }
 
     const { error } = await _supabase

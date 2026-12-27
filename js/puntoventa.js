@@ -80,6 +80,30 @@ document.addEventListener("DOMContentLoaded", async function () {
         return td;
     }
 
+    const productoDeFila = fila => productos.find(p => p.codigo === fila.dataset.codigo);
+    const tieneMayoreo = p => Number(p.mayoreo) > 0;
+    const mayoreoAutomatico = (p, cantidad) =>
+        tieneMayoreo(p) && Number(p.mayoreo_desde) > 0 && cantidad >= Number(p.mayoreo_desde);
+
+    // Fija cantidad, precio e importe de la fila. Mayoreo: con F4
+    // (data-mayoreo) o automático al llegar a mayoreo_desde.
+    function actualizarFila(fila, producto, cantidad) {
+        const antes = fila.classList.contains("fila-mayoreo");
+        const aMayoreo = tieneMayoreo(producto)
+            && (fila.dataset.mayoreo === "1" || mayoreoAutomatico(producto, cantidad));
+        const precio = Number(aMayoreo ? producto.mayoreo : producto.venta);
+        fila.cells[2].textContent = formatoMoneda(precio);
+        fila.cells[2].classList.toggle("precio-mayoreo", aMayoreo);
+        fila.cells[3].textContent = cantidad;
+        fila.cells[4].textContent = formatoMoneda(precio * cantidad);
+        fila.classList.toggle("fila-mayoreo", aMayoreo);
+        if (aMayoreo !== antes && fila.dataset.mayoreo !== "1" && producto.mayoreo_desde) {
+            toast(aMayoreo
+                ? `Precio de mayoreo: ${producto.descripcion} desde ${producto.mayoreo_desde} piezas.`
+                : `${producto.descripcion} regresa a precio normal (mayoreo desde ${producto.mayoreo_desde}).`, "info");
+        }
+    }
+
     function recalcularTotalesYUI() {
         total = 0;
         [...tbody.rows].forEach(row => {
@@ -210,7 +234,8 @@ document.addEventListener("DOMContentLoaded", async function () {
             const nombre = document.createElement("span");
             nombre.textContent = p.descripcion;
             const info = document.createElement("small");
-            info.textContent = `${p.codigo} · ${formatoMoneda(p.venta)}`;
+            info.textContent = `${p.codigo} · ${formatoMoneda(p.venta)}` + (mayoreoAutomatico(p, Infinity)
+                ? ` · mayoreo ${formatoMoneda(p.mayoreo)} desde ${p.mayoreo_desde}` : "");
             item.append(nombre, info);
             // mousedown llega antes que el blur del input
             item.addEventListener("mousedown", e => {
@@ -235,20 +260,15 @@ document.addEventListener("DOMContentLoaded", async function () {
         const filaExistente = [...tbody.rows].find(r => r.cells[0].textContent === producto.codigo);
         let cantidadEnTicket;
         if (filaExistente) {
-            const cantidadCell = filaExistente.cells[3];
-            const importeCell = filaExistente.cells[4];
-            cantidadEnTicket = parseInt(cantidadCell.textContent, 10) + 1;
+            cantidadEnTicket = parseInt(filaExistente.cells[3].textContent, 10) + 1;
             if (cantidadEnTicket > producto.cantidad) {
                 toast(`Sin existencia suficiente. Disponible: ${producto.cantidad}`, "error");
                 inputCodigo.value = "";
                 inputCodigo.focus();
                 return;
             }
-            cantidadCell.textContent = cantidadEnTicket;
+            actualizarFila(filaExistente, producto, cantidadEnTicket);
             seleccionarFila(filaExistente, true);
-            // respeta el precio aplicado en la fila (venta o mayoreo)
-            const precioUnit = leerMoneda(filaExistente.cells[2].textContent);
-            importeCell.textContent = formatoMoneda(precioUnit * cantidadEnTicket);
         } else {
             cantidadEnTicket = 1;
             if (producto.cantidad < 1) {
@@ -258,12 +278,19 @@ document.addEventListener("DOMContentLoaded", async function () {
                 return;
             }
             const fila = document.createElement("tr");
+            fila.dataset.codigo = producto.codigo;
             fila.appendChild(celda(producto.codigo));
-            fila.appendChild(celda(producto.descripcion));
-            fila.appendChild(celda(formatoMoneda(producto.venta), "num"));
-            fila.appendChild(celda("1", "num"));
-            fila.appendChild(celda(formatoMoneda(producto.venta), "num"));
+            const tdDesc = celda(producto.descripcion);
+            const etiqueta = document.createElement("span");
+            etiqueta.className = "etiqueta-mayoreo";
+            etiqueta.textContent = "Mayoreo";
+            tdDesc.appendChild(etiqueta);
+            fila.appendChild(tdDesc);
+            fila.appendChild(celda("", "num"));
+            fila.appendChild(celda("", "num"));
+            fila.appendChild(celda("", "num"));
             fila.appendChild(celda(String(producto.cantidad), "num"));
+            actualizarFila(fila, producto, 1);
             fila.addEventListener("click", () => seleccionarFila(fila));
             tbody.appendChild(fila);
             seleccionarFila(fila, true);
@@ -379,8 +406,7 @@ document.addEventListener("DOMContentLoaded", async function () {
             toast("Selecciona un producto del ticket primero (clic en la fila).", "error");
             return;
         }
-        const codigo = filaSeleccionada.cells[0].textContent;
-        const producto = productos.find(p => p.codigo === codigo);
+        const producto = productoDeFila(filaSeleccionada);
         const actual = parseInt(filaSeleccionada.cells[3].textContent, 10);
         const entrada = await preguntar("Nueva cantidad", actual);
         if (entrada === null) return;
@@ -394,32 +420,30 @@ document.addEventListener("DOMContentLoaded", async function () {
             toast(`Sin existencia suficiente. Disponible: ${producto.cantidad}`, "error");
             return;
         }
-        filaSeleccionada.cells[3].textContent = nueva;
-        // respeta el precio aplicado en la fila (venta o mayoreo)
-        const precioUnit = leerMoneda(filaSeleccionada.cells[2].textContent);
-        filaSeleccionada.cells[4].textContent = formatoMoneda(precioUnit * nueva);
+        actualizarFila(filaSeleccionada, producto, nueva);
         recalcularTotalesYUI();
         actualizarContadorProductos();
     });
 
-    // Mayoreo: alterna el precio de la fila seleccionada entre
-    // precio de venta y precio de mayoreo del catálogo
+    // Mayoreo manual (F4): alterna la fila seleccionada entre precio
+    // de venta y de mayoreo, aunque no llegue a la cantidad mínima
     botonMayoreo.addEventListener("click", function () {
         if (!filaSeleccionada) {
             toast("Selecciona un producto del ticket primero (clic en la fila).", "error");
             return;
         }
-        const codigo = filaSeleccionada.cells[0].textContent;
-        const producto = productos.find(p => p.codigo === codigo);
+        const producto = productoDeFila(filaSeleccionada);
         const cantidad = parseInt(filaSeleccionada.cells[3].textContent, 10);
-        const precioCell = filaSeleccionada.cells[2];
-        const esMayoreo = filaSeleccionada.dataset.mayoreo === "1";
-
-        const precioNuevo = esMayoreo ? Number(producto.venta) : Number(producto.mayoreo);
-        filaSeleccionada.dataset.mayoreo = esMayoreo ? "" : "1";
-        precioCell.textContent = formatoMoneda(precioNuevo);
-        precioCell.classList.toggle("precio-mayoreo", !esMayoreo);
-        filaSeleccionada.cells[4].textContent = formatoMoneda(precioNuevo * cantidad);
+        if (!tieneMayoreo(producto)) {
+            toast(`${producto.descripcion} no tiene precio de mayoreo. Agrégalo en Productos.`, "error");
+            return;
+        }
+        if (mayoreoAutomatico(producto, cantidad)) {
+            toast(`Ya se cobra a mayoreo: aplica desde ${producto.mayoreo_desde} piezas.`, "info");
+            return;
+        }
+        filaSeleccionada.dataset.mayoreo = filaSeleccionada.dataset.mayoreo === "1" ? "" : "1";
+        actualizarFila(filaSeleccionada, producto, cantidad);
 
         recalcularTotalesYUI();
         actualizarContadorProductos();
@@ -459,15 +483,11 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         // Registrar la venta en el servidor: valida stock, calcula
         // el total y descuenta inventario en UNA transacción
-        const items = [...tbody.rows].map(row => {
-            const codigo = row.cells[0].textContent;
-            const producto = productos.find(p => p.codigo === codigo);
-            return {
-                producto_id: producto.id,
-                cantidad: parseInt(row.cells[3].textContent, 10),
-                es_mayoreo: row.dataset.mayoreo === "1"
-            };
-        });
+        const items = [...tbody.rows].map(row => ({
+            producto_id: productoDeFila(row).id,
+            cantidad: parseInt(row.cells[3].textContent, 10),
+            es_mayoreo: row.dataset.mayoreo === "1"
+        }));
 
         const { data: folio, error } = await _supabase.rpc("pos_registrar_venta", {
             p_items: items,
@@ -485,8 +505,9 @@ document.addEventListener("DOMContentLoaded", async function () {
         // Ticket imprimible con los precios aplicados en cada fila
         const ticketItems = [...tbody.rows].map(row => ({
             cantidad: parseInt(row.cells[3].textContent, 10),
-            descripcion: row.cells[1].textContent,
-            importe: leerMoneda(row.cells[4].textContent)
+            descripcion: productoDeFila(row).descripcion,
+            importe: leerMoneda(row.cells[4].textContent),
+            mayoreo: row.classList.contains("fila-mayoreo")
         }));
         nvTicket({
             folio,

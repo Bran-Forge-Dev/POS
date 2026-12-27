@@ -51,6 +51,8 @@ create table if not exists pos_productos (
     costo numeric(10,2) not null default 0 check (costo >= 0),
     venta numeric(10,2) not null default 0 check (venta >= 0),
     mayoreo numeric(10,2) not null default 0 check (mayoreo >= 0),
+    -- piezas desde las que se cobra mayoreo solo; null = solo con F4
+    mayoreo_desde integer check (mayoreo_desde is null or mayoreo_desde >= 2),
     cantidad integer not null default 0 check (cantidad >= 0),
     minimo integer not null default 0,
     created_at timestamptz not null default now(),
@@ -132,7 +134,8 @@ create table if not exists pos_detalle_venta (
     descripcion text not null,
     precio numeric(10,2) not null,
     cantidad integer not null check (cantidad > 0),
-    devuelto integer not null default 0   -- piezas ya devueltas
+    devuelto integer not null default 0,  -- piezas ya devueltas
+    mayoreo boolean not null default false  -- se cobró a precio de mayoreo
 );
 
 -- ---------- FUNCIONES DE ROL / TENANT ----------
@@ -327,6 +330,9 @@ declare
     v_tarjeta numeric;
     v_transferencia numeric;
     v_pagado numeric;
+    v_cant integer;
+    v_pide_mayoreo boolean;
+    v_mayoreo boolean;
 begin
     v_tienda := pos_mi_tienda();  -- null si no tiene perfil o está desactivado
     if v_tienda is null then
@@ -355,15 +361,25 @@ begin
         if not found then
             raise exception 'Producto % no existe en esta tienda', item->>'producto_id';
         end if;
-        if prod.cantidad < (item->>'cantidad')::int then
+        v_cant := (item->>'cantidad')::int;
+        if v_cant is null or v_cant <= 0 then
+            raise exception 'Cantidad inválida para %', prod.descripcion;
+        end if;
+        if prod.cantidad < v_cant then
             raise exception 'Sin existencia suficiente para % (disponible: %)',
                 prod.descripcion, prod.cantidad;
         end if;
 
-        -- El servidor decide el precio; el cliente solo pide la modalidad
-        v_precio := case when coalesce((item->>'es_mayoreo')::boolean, false)
-                         then prod.mayoreo else prod.venta end;
-        v_total := v_total + v_precio * (item->>'cantidad')::int;
+        -- El servidor decide el precio. Mayoreo: pedido con F4 o
+        -- automático al llegar a mayoreo_desde; nunca sin precio.
+        v_pide_mayoreo := coalesce((item->>'es_mayoreo')::boolean, false);
+        if v_pide_mayoreo and prod.mayoreo <= 0 then
+            raise exception '% no tiene precio de mayoreo', prod.descripcion;
+        end if;
+        v_mayoreo := prod.mayoreo > 0 and (v_pide_mayoreo
+                     or (prod.mayoreo_desde is not null and v_cant >= prod.mayoreo_desde));
+        v_precio := case when v_mayoreo then prod.mayoreo else prod.venta end;
+        v_total := v_total + v_precio * v_cant;
     end loop;
 
     v_efectivo := coalesce(p_pago, 0);
@@ -388,19 +404,18 @@ begin
     returning folio into v_folio;
 
     for item in select * from jsonb_array_elements(p_items) loop
+        v_cant := (item->>'cantidad')::int;
         update pos_productos
-        set cantidad = cantidad - (item->>'cantidad')::int
+        set cantidad = cantidad - v_cant
         where id = (item->>'producto_id')::bigint
-          and tienda_id = v_tienda;
+          and tienda_id = v_tienda
+        returning * into prod;
 
-        insert into pos_detalle_venta (venta_id, producto_id, codigo, descripcion, precio, cantidad)
-        select v_folio, p.id, p.codigo, p.descripcion,
-               case when coalesce((item->>'es_mayoreo')::boolean, false)
-                    then p.mayoreo else p.venta end,
-               (item->>'cantidad')::int
-        from pos_productos p
-        where p.id = (item->>'producto_id')::bigint
-          and p.tienda_id = v_tienda;
+        v_mayoreo := prod.mayoreo > 0 and (coalesce((item->>'es_mayoreo')::boolean, false)
+                     or (prod.mayoreo_desde is not null and v_cant >= prod.mayoreo_desde));
+        insert into pos_detalle_venta (venta_id, producto_id, codigo, descripcion, precio, cantidad, mayoreo)
+        values (v_folio, prod.id, prod.codigo, prod.descripcion,
+                case when v_mayoreo then prod.mayoreo else prod.venta end, v_cant, v_mayoreo);
     end loop;
 
     return v_folio;

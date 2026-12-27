@@ -311,7 +311,7 @@ async function cancelarVenta(folio) {
 async function reimprimirTicket(venta) {
     const { data: detalle, error } = await _supabase
         .from("pos_detalle_venta")
-        .select("descripcion, cantidad, precio")
+        .select("descripcion, cantidad, precio, mayoreo")
         .eq("venta_id", venta.folio);
 
     if (error || !detalle) {
@@ -328,7 +328,8 @@ async function reimprimirTicket(venta) {
         items: detalle.map(d => ({
             cantidad: d.cantidad,
             descripcion: d.descripcion,
-            importe: Number(d.precio) * d.cantidad
+            importe: Number(d.precio) * d.cantidad,
+            mayoreo: d.mayoreo
         })),
         total: venta.total,
         pago: venta.pago,

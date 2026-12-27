@@ -21,6 +21,36 @@ function celdaIcono(clase, onClick) {
     return td;
 }
 
+// Precio de mayoreo y, si aplica solo, desde cuántas piezas
+function celdaMayoreo(p) {
+    if (!(Number(p.mayoreo) > 0)) return celda("—", "num");
+    const td = celda("", "num");
+    const valor = document.createElement("span");
+    valor.textContent = formatoMoneda(p.mayoreo);
+    if (p.mayoreo_desde) {
+        const desde = document.createElement("small");
+        desde.className = "mayoreo-desde";
+        desde.textContent = `desde ${p.mayoreo_desde} pzas`;
+        valor.appendChild(desde);
+    }
+    td.appendChild(valor);
+    return td;
+}
+
+// Valida precio de mayoreo + piezas mínimas (vacío = solo con F4)
+function validarMayoreo(mayoreo, desdeTexto) {
+    const desde = String(desdeTexto ?? "").trim();
+    if (!desde) return { ok: true, valor: null };
+    const n = Number(desde);
+    if (!Number.isInteger(n) || n < 2) {
+        return { ok: false, msg: "\"Mayoreo desde\" debe ser un número entero de 2 piezas o más." };
+    }
+    if (!(Number(mayoreo) > 0)) {
+        return { ok: false, msg: "Para aplicar mayoreo desde ciertas piezas, pon primero el precio de mayoreo." };
+    }
+    return { ok: true, valor: n };
+}
+
 /**
  * Renderiza la lista de productos en el HTML
  */
@@ -37,7 +67,7 @@ function renderizarProductos() {
         fila.appendChild(celda(producto.descripcion));
         fila.appendChild(celda(formatoMoneda(producto.costo), "num"));
         fila.appendChild(celda(formatoMoneda(producto.venta), "num"));
-        fila.appendChild(celda(formatoMoneda(producto.mayoreo), "num"));
+        fila.appendChild(celdaMayoreo(producto));
         const tdCantidad = celda(String(producto.cantidad), "num");
         // Stock bajo: en o por debajo del mínimo configurado
         if (Number(producto.minimo) > 0 && producto.cantidad <= producto.minimo) {
@@ -98,14 +128,20 @@ async function editarProducto(index) {
         { label: "Descripción", valor: p.descripcion },
         { label: "Precio costo", valor: p.costo },
         { label: "Precio venta", valor: p.venta },
-        { label: "Precio mayoreo", valor: p.mayoreo }
+        { label: "Precio mayoreo", valor: p.mayoreo },
+        { label: "Mayoreo desde (piezas; vacío = solo con F4)", valor: p.mayoreo_desde ?? "", tipo: "number" }
     ]);
     if (!valores) return;
 
-    const [descripcion, costo, venta, mayoreo] = valores;
+    const [descripcion, costo, venta, mayoreo, mayoreoDesde] = valores;
     const nums = [Number(costo), Number(venta), Number(mayoreo)];
     if (!descripcion.trim() || nums.some(isNaN)) {
         toast("Revisa los datos: los precios deben ser números.", "error");
+        return;
+    }
+    const desde = validarMayoreo(nums[2], mayoreoDesde);
+    if (!desde.ok) {
+        toast(desde.msg, "error");
         return;
     }
 
@@ -113,7 +149,8 @@ async function editarProducto(index) {
         descripcion: descripcion.trim(),
         costo: nums[0],
         venta: nums[1],
-        mayoreo: nums[2]
+        mayoreo: nums[2],
+        mayoreo_desde: desde.valor
     };
 
     const { error } = await _supabase
@@ -189,13 +226,13 @@ async function exportarProductos() {
     const filas = productos.map(p => [
         ...(tiendas ? [tiendas[p.tienda_id] || ""] : []),
         p.codigo, p.descripcion, Number(p.costo), Number(p.venta), Number(p.mayoreo),
-        p.cantidad, Number(p.minimo) || 0, Math.round(p.costo * p.cantidad * 100) / 100
+        p.mayoreo_desde || "", p.cantidad, Number(p.minimo) || 0, Math.round(p.costo * p.cantidad * 100) / 100
     ]);
     await exportarExcel(`productos_${new Date().toLocaleDateString("en-CA")}.xlsx`, [{
         nombre: "Productos",
         columnas: [...(tiendas ? [{ titulo: "Tienda" }] : []), { titulo: "Código" }, { titulo: "Descripción" },
             { titulo: "Costo", tipo: "dinero" }, { titulo: "Precio venta", tipo: "dinero" },
-            { titulo: "Precio mayoreo", tipo: "dinero" }, { titulo: "Existencia" }, { titulo: "Mínimo" },
+            { titulo: "Precio mayoreo", tipo: "dinero" }, { titulo: "Mayoreo desde (pzas)" }, { titulo: "Existencia" }, { titulo: "Mínimo" },
             { titulo: "Valor en inventario (costo)", tipo: "dinero" }],
         filas
     }]);

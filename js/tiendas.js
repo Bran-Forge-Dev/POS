@@ -235,6 +235,6 @@ async function nuevaTienda() {
         return;
     }
 
-    toast(`Tienda "${nombre}" lista con 15 días de prueba. El admin entra con la cuenta "${cuenta.toLowerCase()}".`, "ok");
+    toast(`Tienda "${nombre}" lista con 30 días de prueba. El admin entra con la cuenta "${cuenta.toLowerCase()}".`, "ok");
     await cargarTiendas();
 }

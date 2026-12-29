@@ -19,8 +19,8 @@ create table if not exists pos_tiendas (
     es_demo boolean not null default false,
     created_at timestamptz not null default now(),
     -- Licencia: pagada hasta este día (null = sin vencimiento).
-    -- Tiendas nuevas empiezan con 15 días de prueba.
-    licencia_hasta date default ((now() at time zone 'America/Mexico_City')::date + 15),
+    -- Tiendas nuevas empiezan con 30 días de prueba.
+    licencia_hasta date default ((now() at time zone 'America/Mexico_City')::date + 30),
     licencia_plan text default 'prueba'
         check (licencia_plan in ('prueba', 'mensual', 'anual', 'cortesia')),
     -- Zona horaria de la tienda: fechas de reportes y licencia
